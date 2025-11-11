@@ -54,7 +54,7 @@ export default function HomePage() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8 }}
         >
-          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?q=80&w=2070')] bg-cover bg-center opacity-10"></div>
+          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1548332916-08c58bd1bda1?q=80&w=2070')] bg-cover bg-center opacity-10"></div>
           <div className="container mx-auto px-4 relative z-10">
             <motion.div 
               className="max-w-3xl mx-auto text-center space-y-6"
@@ -64,14 +64,14 @@ export default function HomePage() {
             >
               <Badge variant="secondary" className="mb-4">
                 <Leaf className="w-3 h-3 mr-1" />
-                Energia Pulita dal 1920
+                Energia Pulita dal 1929
               </Badge>
               <h2 className="text-4xl md:text-6xl font-bold tracking-tight">
                 L'Energia dell'Acqua
                 <span className="block text-primary mt-2">per un Futuro Sostenibile</span>
               </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Da oltre un secolo produciamo energia idroelettrica pulita nel cuore del Piemonte, contribuendo alla transizione energetica del territorio.
+                Da quasi un secolo produciamo energia idroelettrica pulita nel cuore del Piemonte, contribuendo alla transizione energetica del territorio.
               </p>
               <div className="flex flex-wrap gap-4 justify-center pt-4">
                 <Button size="lg" className="gap-2">
@@ -86,6 +86,66 @@ export default function HomePage() {
           </div>
         </motion.section>
 
+        <section className="py-16 bg-gradient-to-br from-primary/5 via-secondary/5 to-accent/5">
+          <div className="container mx-auto px-4">
+            <motion.div 
+              className="max-w-5xl mx-auto"
+              {...fadeInUp}
+            >
+              <div className="text-center mb-8">
+                <Badge variant="outline" className="mb-4">
+                  <TrendingUp className="w-3 h-3 mr-1" />
+                  Dal 1929
+                </Badge>
+                <h3 className="text-3xl md:text-4xl font-bold mb-4">Un Secolo di Energia Pulita</h3>
+                <p className="text-muted-foreground max-w-2xl mx-auto">
+                  Dal 1929 ad oggi, le nostre centrali hanno prodotto oltre 240 gigawattora di energia pulita e rinnovabile
+                </p>
+              </div>
+              
+              <Card className="overflow-hidden border-2">
+                <CardContent className="p-8 md:p-12">
+                  <div className="flex flex-col items-center justify-center space-y-6">
+                    <div className="text-center">
+                      <p className="text-sm text-muted-foreground mb-2">Energia totale prodotta dal 1929</p>
+                      <div className="text-5xl md:text-7xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                        <StatCounter end={240} duration={3000} /> GWh
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-4 italic">
+                        240.000.000 kWh di energia rinnovabile
+                      </p>
+                    </div>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-full mt-8 pt-8 border-t">
+                      <div className="text-center">
+                        <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                          <Zap className="w-6 h-6 text-primary" />
+                        </div>
+                        <p className="text-2xl font-bold text-primary">96 anni</p>
+                        <p className="text-sm text-muted-foreground mt-1">di operatività continua</p>
+                      </div>
+                      <div className="text-center">
+                        <div className="w-12 h-12 bg-secondary/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                          <Leaf className="w-6 h-6 text-secondary" />
+                        </div>
+                        <p className="text-2xl font-bold text-secondary">~120.000t</p>
+                        <p className="text-sm text-muted-foreground mt-1">CO₂ evitata totale</p>
+                      </div>
+                      <div className="text-center">
+                        <div className="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-3">
+                          <Award className="w-6 h-6 text-accent" />
+                        </div>
+                        <p className="text-2xl font-bold text-accent">100%</p>
+                        <p className="text-sm text-muted-foreground mt-1">energia rinnovabile</p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+        </section>
+
         <section id="centrali" className="py-20 bg-muted/30">
           <div className="container mx-auto px-4">
             <motion.div 
@@ -94,7 +154,7 @@ export default function HomePage() {
             >
               <h3 className="text-3xl md:text-4xl font-bold mb-4">Le Nostre Centrali Idroelettriche</h3>
               <p className="text-muted-foreground max-w-2xl mx-auto">
-                Due impianti all'avanguardia che sfruttano la forza dell'acqua per generare energia pulita e rinnovabile
+                Due impianti di piccola scala che sfruttano la forza dell'acqua per generare energia pulita e rinnovabile
               </p>
             </motion.div>
 
@@ -109,8 +169,8 @@ export default function HomePage() {
                 <Card className="overflow-hidden hover:shadow-lg transition-shadow">
                   <div className="aspect-video bg-gradient-to-br from-primary/20 to-secondary/20 relative overflow-hidden">
                     <img 
-                      src="https://images.unsplash.com/photo-1548337138-e87d889cc369?q=80&w=2070" 
-                      alt="Centrale Idroelettrica 1"
+                      src="https://images.unsplash.com/photo-1621958443271-27d3fdf84c3b?q=80&w=2070" 
+                      alt="Centrale Idroelettrica di piccola scala"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -136,7 +196,7 @@ export default function HomePage() {
                       </div>
                     </div>
                     <p className="text-sm text-muted-foreground pt-2">
-                      Impianto moderno che utilizza le acque del torrente locale, con turbine ad alta efficienza e sistemi di monitoraggio automatizzati.
+                      Impianto di piccola scala che utilizza le acque del torrente locale, con turbine ad alta efficienza e sistemi di monitoraggio automatizzati.
                     </p>
                   </CardContent>
                 </Card>
@@ -146,8 +206,8 @@ export default function HomePage() {
                 <Card className="overflow-hidden hover:shadow-lg transition-shadow">
                   <div className="aspect-video bg-gradient-to-br from-secondary/20 to-primary/20 relative overflow-hidden">
                     <img 
-                      src="https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?q=80&w=2070" 
-                      alt="Centrale Idroelettrica 2"
+                      src="https://images.unsplash.com/photo-1548332916-08c58bd1bda1?q=80&w=2070" 
+                      alt="Piccola centrale idroelettrica con condotte"
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -289,10 +349,10 @@ export default function HomePage() {
               >
                 <motion.div className="space-y-4" variants={fadeInUp}>
                   <p className="text-muted-foreground">
-                    <strong className="text-foreground">Losetta Energia</strong> opera nel settore dell'energia idroelettrica dal 1920, quando fu costruita la prima delle nostre centrali. Con sede a Robassomero, nel cuore della provincia di Torino, siamo un punto di riferimento per la produzione di energia pulita nel territorio piemontese.
+                    <strong className="text-foreground">Losetta Energia</strong> opera nel settore dell'energia idroelettrica dal 1929, quando fu costruita la prima delle nostre centrali. Con sede a Robassomero, nel cuore della provincia di Torino, siamo un punto di riferimento per la produzione di energia pulita nel territorio piemontese.
                   </p>
                   <p className="text-muted-foreground">
-                    Le nostre due centrali idroelettriche rappresentano un perfetto equilibrio tra tradizione e innovazione tecnologica. Grazie a continui investimenti in modernizzazione e manutenzione, garantiamo efficienza operativa e massimo rispetto per l'ambiente.
+                    Le nostre due centrali idroelettriche di piccola scala rappresentano un perfetto equilibrio tra tradizione e innovazione tecnologica. Grazie a continui investimenti in modernizzazione e manutenzione, garantiamo efficienza operativa e massimo rispetto per l'ambiente.
                   </p>
                   <p className="text-muted-foreground">
                     Crediamo fermamente nel ruolo dell'energia idroelettrica come pilastro della transizione energetica, offrendo al territorio una fonte di energia affidabile, sostenibile e completamente rinnovabile.
@@ -303,8 +363,8 @@ export default function HomePage() {
                   variants={fadeInUp}
                 >
                   <img 
-                    src="https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=2072" 
-                    alt="Paesaggio montano con fiume"
+                    src="https://images.unsplash.com/photo-1473773508845-188df298d2d1?q=80&w=2074" 
+                    alt="Torrente di montagna che alimenta le centrali"
                     className="w-full h-full object-cover"
                   />
                 </motion.div>
@@ -315,33 +375,33 @@ export default function HomePage() {
                 <ImageGallery
                   images={[
                     {
-                      src: "https://images.unsplash.com/photo-1548337138-e87d889cc369?q=80&w=2070",
-                      alt: "Vista esterna della centrale idroelettrica con turbine moderne",
+                      src: "https://images.unsplash.com/photo-1621958443271-27d3fdf84c3b?q=80&w=2070",
+                      alt: "Vista di piccola centrale idroelettrica con turbine Francis",
                       title: "Centrale Losetta Nord"
                     },
                     {
-                      src: "https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?q=80&w=2070",
-                      alt: "Sistema di condotte e tubazioni della centrale",
-                      title: "Centrale Losetta Sud"
+                      src: "https://images.unsplash.com/photo-1548332916-08c58bd1bda1?q=80&w=2070",
+                      alt: "Condotte forzate di piccola centrale idroelettrica",
+                      title: "Sistema di Condotte"
                     },
                     {
-                      src: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?q=80&w=2070",
-                      alt: "Paesaggio naturale circostante le centrali",
-                      title: "Il Nostro Territorio"
+                      src: "https://images.unsplash.com/photo-1473773508845-188df298d2d1?q=80&w=2074",
+                      alt: "Torrente di montagna naturale",
+                      title: "Il Nostro Torrente"
                     },
                     {
-                      src: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?q=80&w=2070",
-                      alt: "Fiume e cascata che alimentano le centrali",
-                      title: "La Forza dell'Acqua"
+                      src: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?q=80&w=2074",
+                      alt: "Paesaggio montano piemontese con boschi",
+                      title: "Il Territorio Circostante"
                     },
                     {
-                      src: "https://images.unsplash.com/photo-1531587441467-334ba0a7af8f?q=80&w=2070",
-                      alt: "Turbina idroelettrica in funzione",
-                      title: "Tecnologia Avanzata"
+                      src: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?q=80&w=2071",
+                      alt: "Foresta e natura intorno alle centrali",
+                      title: "Natura Preservata"
                     },
                     {
-                      src: "https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=2072",
-                      alt: "Vista panoramica delle montagne piemontesi",
+                      src: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?q=80&w=2070",
+                      alt: "Alba sulle montagne piemontesi",
                       title: "Il Piemonte"
                     }
                   ]}
@@ -374,7 +434,7 @@ export default function HomePage() {
                     <Zap className="w-5 h-5 text-primary mt-1" />
                     <div>
                       <p className="font-medium">Settore</p>
-                      <p className="text-sm text-muted-foreground">Produzione Energia Idroelettrica</p>
+                      <p className="text-sm text-muted-foreground">Produzione Energia Idroelettrica Mini-Hydro</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
@@ -400,7 +460,7 @@ export default function HomePage() {
               </div>
               <div>
                 <p className="font-bold">Losetta Energia</p>
-                <p className="text-xs text-muted-foreground">Energia pulita dal 1920</p>
+                <p className="text-xs text-muted-foreground">Energia pulita dal 1929</p>
               </div>
             </div>
             <p className="text-sm text-muted-foreground">
