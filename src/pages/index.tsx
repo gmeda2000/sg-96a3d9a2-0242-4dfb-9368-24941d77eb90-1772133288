@@ -1,9 +1,10 @@
-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Droplets, Zap, Leaf, TrendingUp, Award, MapPin } from "lucide-react";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
+import { StatCounter } from "@/components/StatCounter";
+import { ImageGallery } from "@/components/ImageGallery";
 
 export default function HomePage() {
   return (
@@ -198,15 +199,21 @@ export default function HomePage() {
             <div className="mt-16 bg-gradient-to-r from-primary/10 to-secondary/10 rounded-2xl p-8 md:p-12">
               <div className="grid md:grid-cols-3 gap-8 text-center">
                 <div>
-                  <p className="text-4xl md:text-5xl font-bold text-primary mb-2">10.5 GWh</p>
+                  <p className="text-4xl md:text-5xl font-bold text-primary mb-2">
+                    <StatCounter end={10.5} decimals={1} suffix=" GWh" />
+                  </p>
                   <p className="text-sm text-muted-foreground">Energia prodotta annualmente</p>
                 </div>
                 <div>
-                  <p className="text-4xl md:text-5xl font-bold text-secondary mb-2">~3,000</p>
+                  <p className="text-4xl md:text-5xl font-bold text-secondary mb-2">
+                    ~<StatCounter end={3000} />
+                  </p>
                   <p className="text-sm text-muted-foreground">Famiglie alimentate</p>
                 </div>
                 <div>
-                  <p className="text-4xl md:text-5xl font-bold text-accent mb-2">~5,000t</p>
+                  <p className="text-4xl md:text-5xl font-bold text-accent mb-2">
+                    ~<StatCounter end={5000} suffix="t" />
+                  </p>
                   <p className="text-sm text-muted-foreground">CO₂ evitata all'anno</p>
                 </div>
               </div>
@@ -224,7 +231,7 @@ export default function HomePage() {
                 </p>
               </div>
 
-              <div className="grid md:grid-cols-2 gap-8 items-center">
+              <div className="grid md:grid-cols-2 gap-8 items-center mb-12">
                 <div className="space-y-4">
                   <p className="text-muted-foreground">
                     <strong className="text-foreground">Losetta Energia</strong> opera nel settore dell'energia idroelettrica dal 1920, quando fu costruita la prima delle nostre centrali. Con sede a Robassomero, nel cuore della provincia di Torino, siamo un punto di riferimento per la produzione di energia pulita nel territorio piemontese.
@@ -243,6 +250,44 @@ export default function HomePage() {
                     className="w-full h-full object-cover"
                   />
                 </div>
+              </div>
+
+              <div className="mt-12">
+                <h4 className="text-2xl font-bold mb-6 text-center">Le Nostre Strutture</h4>
+                <ImageGallery
+                  images={[
+                    {
+                      src: "https://images.unsplash.com/photo-1548337138-e87d889cc369?q=80&w=2070",
+                      alt: "Vista esterna della centrale idroelettrica con turbine moderne",
+                      title: "Centrale Losetta Nord"
+                    },
+                    {
+                      src: "https://images.unsplash.com/photo-1497435334941-8c899ee9e8e9?q=80&w=2070",
+                      alt: "Sistema di condotte e tubazioni della centrale",
+                      title: "Centrale Losetta Sud"
+                    },
+                    {
+                      src: "https://images.unsplash.com/photo-1473341304170-971dccb5ac1e?q=80&w=2070",
+                      alt: "Paesaggio naturale circostante le centrali",
+                      title: "Il Nostro Territorio"
+                    },
+                    {
+                      src: "https://images.unsplash.com/photo-1466611653911-95081537e5b7?q=80&w=2070",
+                      alt: "Fiume e cascata che alimentano le centrali",
+                      title: "La Forza dell'Acqua"
+                    },
+                    {
+                      src: "https://images.unsplash.com/photo-1531587441467-334ba0a7af8f?q=80&w=2070",
+                      alt: "Turbina idroelettrica in funzione",
+                      title: "Tecnologia Avanzata"
+                    },
+                    {
+                      src: "https://images.unsplash.com/photo-1509391366360-2e959784a276?q=80&w=2072",
+                      alt: "Vista panoramica delle montagne piemontesi",
+                      title: "Il Piemonte"
+                    }
+                  ]}
+                />
               </div>
             </div>
           </div>
