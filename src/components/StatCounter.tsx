@@ -13,7 +13,7 @@ interface StatCounterProps {
 export function StatCounter({ end, duration = 2000, suffix = "", decimals = 0 }: StatCounterProps) {
   const [count, setCount] = useState(0);
   const [isVisible, setIsVisible] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -66,11 +66,11 @@ export function StatCounter({ end, duration = 2000, suffix = "", decimals = 0 }:
   }, [isVisible, end, duration]);
 
   return (
-    <div ref={ref}>
+    <span ref={ref}>
       <span>
         {count.toFixed(decimals)}
         {suffix}
       </span>
-    </div>
+    </span>
   );
 }
