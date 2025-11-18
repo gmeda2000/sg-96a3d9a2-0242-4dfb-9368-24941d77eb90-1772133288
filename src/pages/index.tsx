@@ -5,6 +5,7 @@ import { Droplets, Zap, Leaf, TrendingUp, Award, MapPin } from "lucide-react";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { StatCounter } from "@/components/StatCounter";
 import { motion } from "framer-motion";
+import { LoginButton } from "@/components/LoginButton";
 
 export default function HomePage() {
   const fadeInUp = {
@@ -54,9 +55,11 @@ export default function HomePage() {
             <a href="#sostenibilita" className="text-sm font-medium hover:text-primary transition-colors">Sostenibilità</a>
             <a href="#chi-siamo" className="text-sm font-medium hover:text-primary transition-colors">Chi Siamo</a>
             <a href="#contatti" className="text-sm font-medium hover:text-primary transition-colors">Contatti</a>
+            <LoginButton />
             <ThemeSwitch />
           </nav>
-          <div className="md:hidden">
+          <div className="md:hidden flex items-center gap-2">
+            <LoginButton />
             <ThemeSwitch />
           </div>
         </div>
