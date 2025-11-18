@@ -4,7 +4,6 @@ import { Badge } from "@/components/ui/badge";
 import { Droplets, Zap, Leaf, TrendingUp, Award, MapPin } from "lucide-react";
 import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { StatCounter } from "@/components/StatCounter";
-import { ImageGallery } from "@/components/ImageGallery";
 import { motion } from "framer-motion";
 
 export default function HomePage() {
@@ -45,8 +44,8 @@ export default function HomePage() {
               <Droplets className="w-6 h-6 text-primary-foreground" />
             </div>
             <div>
-              <h1 className="text-xl font-bold">Losetta Energia</h1>
-              <p className="text-xs text-muted-foreground">Robassomero, Torino</p>
+              <h1 className="text-xl font-bold">Ygreen Brand</h1>
+              <p className="text-xs text-muted-foreground">Losetta Srl - Torino</p>
             </div>
           </div>
           <nav className="hidden md:flex items-center gap-6">
@@ -309,18 +308,36 @@ export default function HomePage() {
 
       <footer className="border-t bg-muted/50 py-12">
         <div className="container mx-auto px-4">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                <Droplets className="w-5 h-5 text-primary-foreground" />
+          <div className="grid md:grid-cols-2 gap-8">
+            <div className="space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                  <Droplets className="w-5 h-5 text-primary-foreground" />
+                </div>
+                <div>
+                  <p className="font-bold">Ygreen Brand</p>
+                  <p className="text-xs text-muted-foreground">di Losetta Srl</p>
+                </div>
               </div>
-              <div>
-                <p className="font-bold">Losetta Energia</p>
-                <p className="text-xs text-muted-foreground">Energia pulita dal 1923</p>
+              <p className="text-sm text-muted-foreground">
+                Energia pulita e rinnovabile dal 1923
+              </p>
+            </div>
+            
+            <div className="space-y-3">
+              <h4 className="font-semibold text-sm">Informazioni Legali</h4>
+              <div className="text-sm text-muted-foreground space-y-1">
+                <p><strong>Losetta Srl</strong></p>
+                <p>Partita IVA / Codice Fiscale: 11242890017</p>
+                <p>Numero REA: TO - 1198293</p>
+                <p>Sede: Corso Re Umberto 7, 10121 Torino (TO)</p>
               </div>
             </div>
+          </div>
+          
+          <div className="border-t mt-8 pt-8 text-center">
             <p className="text-sm text-muted-foreground">
-              © 2025 Losetta Energia. Tutti i diritti riservati.
+              © 2025 Ygreen Brand - Losetta Srl. Tutti i diritti riservati.
             </p>
           </div>
         </div>
