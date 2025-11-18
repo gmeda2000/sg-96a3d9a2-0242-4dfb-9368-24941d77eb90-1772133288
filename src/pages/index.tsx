@@ -54,7 +54,8 @@ export default function HomePage() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8 }}
         >
-          <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1548332916-08c58bd1bda1?q=80&w=2070')] bg-cover bg-center opacity-10"></div>
+          <div className="absolute inset-0 bg-[url('/Screenshot_2025-11-18_alle_18.37.24.png')] bg-cover bg-center grayscale opacity-20"></div>
+          <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/30 to-background"></div>
           <div className="container mx-auto px-4 relative z-10">
             <motion.div 
               className="max-w-3xl mx-auto text-center space-y-6"
