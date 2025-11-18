@@ -256,8 +256,8 @@ export default function HomePage() {
                   variants={fadeInUp}
                 >
                   <img 
-                    src="https://images.unsplash.com/photo-1473773508845-188df298d2d1?q=80&w=2074" 
-                    alt="Torrente di montagna che alimenta le centrali"
+                    src="/Screenshot_2025-11-18_alle_18.56.32.png"
+                    alt="Losetta Energia - Centrale idroelettrica"
                     className="w-full h-full object-cover"
                   />
                 </motion.div>
