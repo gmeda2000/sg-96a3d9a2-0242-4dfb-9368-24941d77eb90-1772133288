@@ -44,7 +44,7 @@ export default function HomePage() {
               <Droplets className="w-6 h-6 text-primary-foreground" />
             </div>
             <div>
-              <h1 className="text-xl font-bold">Ygreen Brand</h1>
+              <h1 className="text-xl font-bold">Ygreen</h1>
               <p className="text-xs text-muted-foreground">Losetta Srl - Torino</p>
             </div>
           </div>
@@ -315,7 +315,7 @@ export default function HomePage() {
                   <Droplets className="w-5 h-5 text-primary-foreground" />
                 </div>
                 <div>
-                  <p className="font-bold">Ygreen Brand</p>
+                  <p className="font-bold">Ygreen</p>
                   <p className="text-xs text-muted-foreground">di Losetta Srl</p>
                 </div>
               </div>
@@ -337,7 +337,7 @@ export default function HomePage() {
           
           <div className="border-t mt-8 pt-8 text-center">
             <p className="text-sm text-muted-foreground">
-              © 2025 Ygreen Brand - Losetta Srl. Tutti i diritti riservati.
+              © 2025 Ygreen - Losetta Srl. Tutti i diritti riservati.
             </p>
           </div>
         </div>
