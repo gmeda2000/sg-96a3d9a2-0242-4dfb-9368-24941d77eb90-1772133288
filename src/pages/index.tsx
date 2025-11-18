@@ -44,12 +44,13 @@ export default function HomePage() {
               <Droplets className="w-6 h-6 text-primary-foreground" />
             </div>
             <div>
-              <h1 className="text-xl font-bold">Ygreen</h1>
+              <h1 className="text-xl font-bold">Ygreen.tech</h1>
               <p className="text-xs text-muted-foreground">Losetta Srl - Torino</p>
             </div>
           </div>
           <nav className="hidden md:flex items-center gap-6">
             <a href="#produzione" className="text-sm font-medium hover:text-primary transition-colors">Produzione</a>
+            <a href="#tecnologia" className="text-sm font-medium hover:text-primary transition-colors">Tecnologia</a>
             <a href="#sostenibilita" className="text-sm font-medium hover:text-primary transition-colors">Sostenibilità</a>
             <a href="#chi-siamo" className="text-sm font-medium hover:text-primary transition-colors">Chi Siamo</a>
             <a href="#contatti" className="text-sm font-medium hover:text-primary transition-colors">Contatti</a>
@@ -79,19 +80,19 @@ export default function HomePage() {
             >
               <Badge variant="secondary" className="mb-4">
                 <Leaf className="w-3 h-3 mr-1" />
-                Energia Pulita dal 1923
+                Dal 1923 al Futuro dell'Energia
               </Badge>
               <h2 className="text-4xl md:text-6xl font-bold tracking-tight">
-                L'Energia dell'Acqua
-                <span className="block text-primary mt-2">per un Futuro Sostenibile</span>
+                Storia e Tecnologia
+                <span className="block text-primary mt-2">per l'Energia del Futuro</span>
               </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Da oltre un secolo produciamo energia idroelettrica pulita nel cuore del Piemonte, contribuendo alla transizione energetica del territorio.
+                Un secolo di esperienza incontra l'innovazione: ottimizziamo i flussi energetici, miglioriamo la produttività e monitoriamo le performance 24/7 con sistemi AI avanzati.
               </p>
               <div className="flex flex-wrap gap-4 justify-center pt-4">
                 <Button size="lg" className="gap-2">
                   <Zap className="w-4 h-4" />
-                  Scopri di Più
+                  Scopri la Tecnologia
                 </Button>
                 <Button size="lg" variant="outline">
                   Contattaci
@@ -110,11 +111,11 @@ export default function HomePage() {
               <div className="text-center mb-8">
                 <Badge variant="outline" className="mb-4">
                   <TrendingUp className="w-3 h-3 mr-1" />
-                  Dal 1923
+                  Performance in Tempo Reale
                 </Badge>
                 <h3 className="text-3xl md:text-4xl font-bold mb-4">Un Secolo di Energia Pulita</h3>
                 <p className="text-muted-foreground max-w-2xl mx-auto">
-                  Dal 1923 ad oggi, le nostre centrali idroelettriche hanno prodotto energia pulita e rinnovabile
+                  Dal 1923 ad oggi, le nostre centrali producono energia pulita monitorata e ottimizzata con tecnologie di ultima generazione
                 </p>
               </div>
               
@@ -127,7 +128,7 @@ export default function HomePage() {
                         <StatCounter end={calculateTotalProduction()} duration={3000} decimals={3} /> GWh
                       </div>
                       <p className="text-xs text-muted-foreground mt-4 italic">
-                        Il contatore aumenta in tempo reale ogni ora
+                        Monitoraggio in tempo reale - Il contatore si aggiorna ogni ora
                       </p>
                     </div>
                     
@@ -150,8 +151,8 @@ export default function HomePage() {
                         <div className="w-12 h-12 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-3">
                           <Award className="w-6 h-6 text-accent" />
                         </div>
-                        <p className="text-2xl font-bold text-accent">100%</p>
-                        <p className="text-sm text-muted-foreground mt-1">energia rinnovabile</p>
+                        <p className="text-2xl font-bold text-accent">99.8%</p>
+                        <p className="text-sm text-muted-foreground mt-1">efficienza operativa</p>
                       </div>
                     </div>
                   </div>
@@ -161,7 +162,107 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="sostenibilita" className="py-20">
+        <section id="tecnologia" className="py-20">
+          <div className="container mx-auto px-4">
+            <motion.div 
+              className="text-center mb-12"
+              {...fadeInUp}
+            >
+              <Badge variant="outline" className="mb-4">
+                <Zap className="w-3 h-3 mr-1" />
+                Innovazione & AI
+              </Badge>
+              <h3 className="text-3xl md:text-4xl font-bold mb-4">Tecnologia al Servizio dell'Efficienza</h3>
+              <p className="text-muted-foreground max-w-2xl mx-auto">
+                Sistemi avanzati di monitoraggio, ottimizzazione e analisi predittiva per massimizzare le performance
+              </p>
+            </motion.div>
+
+            <motion.div 
+              className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto"
+              variants={staggerContainer}
+              initial="initial"
+              whileInView="whileInView"
+              viewport={{ once: true }}
+            >
+              {[
+                {
+                  icon: Zap,
+                  title: "Monitoraggio 24/7",
+                  description: "Sistema di controllo continuo con AI predittiva per anticipare anomalie e ottimizzare la produzione in tempo reale",
+                  color: "primary"
+                },
+                {
+                  icon: TrendingUp,
+                  title: "Ottimizzazione Flussi",
+                  description: "Algoritmi avanzati analizzano e regolano automaticamente i flussi idrici per massimizzare l'efficienza energetica",
+                  color: "secondary"
+                },
+                {
+                  icon: Award,
+                  title: "Dashboard Analytics",
+                  description: "Piattaforma di analisi dati con machine learning per insights operativi e decisioni data-driven",
+                  color: "accent"
+                }
+              ].map((item, index) => (
+                <motion.div key={index} variants={fadeInUp}>
+                  <Card className="h-full hover:shadow-lg transition-shadow">
+                    <CardContent className="p-6 text-center space-y-3">
+                      <div className={`w-14 h-14 bg-${item.color}/10 rounded-full flex items-center justify-center mx-auto`}>
+                        <item.icon className={`w-7 h-7 text-${item.color}`} />
+                      </div>
+                      <h4 className="font-bold text-lg">{item.title}</h4>
+                      <p className="text-sm text-muted-foreground">{item.description}</p>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </motion.div>
+
+            <motion.div 
+              className="mt-12 max-w-3xl mx-auto"
+              {...fadeInUp}
+            >
+              <Card className="bg-gradient-to-br from-primary/5 to-secondary/5">
+                <CardContent className="p-8">
+                  <h4 className="font-bold text-xl mb-4 text-center">Produttività Ottimizzata con AI</h4>
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div className="space-y-3">
+                      <div className="flex items-start gap-3">
+                        <div className="w-2 h-2 bg-primary rounded-full mt-2"></div>
+                        <p className="text-sm text-muted-foreground">
+                          <strong className="text-foreground">Manutenzione predittiva</strong> basata su AI per ridurre i fermi impianto
+                        </p>
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <div className="w-2 h-2 bg-primary rounded-full mt-2"></div>
+                        <p className="text-sm text-muted-foreground">
+                          <strong className="text-foreground">Analisi meteo avanzata</strong> per previsioni di produzione accurate
+                        </p>
+                      </div>
+                    </div>
+                    <div className="space-y-3">
+                      <div className="flex items-start gap-3">
+                        <div className="w-2 h-2 bg-secondary rounded-full mt-2"></div>
+                        <p className="text-sm text-muted-foreground">
+                          <strong className="text-foreground">Controllo remoto</strong> e gestione centralizzata degli impianti
+                        </p>
+                      </div>
+                      <div className="flex items-start gap-3">
+                        <div className="w-2 h-2 bg-secondary rounded-full mt-2"></div>
+                        <p className="text-sm text-muted-foreground">
+                          <strong className="text-foreground">Report automatizzati</strong> con KPI e insights operativi in tempo reale
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </div>
+        </section>
+
+        <section id="sostenibilita" className="py-20 bg-muted/30">
           <div className="container mx-auto px-4">
             <motion.div 
               className="text-center mb-12"
@@ -194,7 +295,7 @@ export default function HomePage() {
                 {
                   icon: Leaf,
                   title: "Zero Emissioni",
-                  description: "La nostra produzione non genera CO₂, contribuendo alla lotta contro il cambiamento climatico",
+                  description: "La nostra produzione non genera CO₂, contribuendo attivamente alla lotta contro il cambiamento climatico",
                   color: "secondary"
                 },
                 {
@@ -220,7 +321,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="chi-siamo" className="py-20 bg-muted/30">
+        <section id="chi-siamo" className="py-20">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
               <motion.div 
@@ -229,7 +330,7 @@ export default function HomePage() {
               >
                 <h3 className="text-3xl md:text-4xl font-bold mb-4">Chi Siamo</h3>
                 <p className="text-muted-foreground">
-                  Una storia di innovazione e sostenibilità nel cuore del Piemonte
+                  Un secolo di storia incontra la tecnologia del futuro
                 </p>
               </motion.div>
 
@@ -242,13 +343,13 @@ export default function HomePage() {
               >
                 <motion.div className="space-y-4" variants={fadeInUp}>
                   <p className="text-muted-foreground">
-                    <strong className="text-foreground">Losetta Energia</strong> opera nel settore dell'energia idroelettrica dal 1923. Con sede a Robassomero, nel cuore della provincia di Torino, siamo un punto di riferimento per la produzione di energia pulita nel territorio piemontese.
+                    <strong className="text-foreground">Ygreen.tech</strong> rappresenta l'evoluzione di Losetta Energia, attiva dal 1923 nella produzione di energia idroelettrica. Con sede a Robassomero, Torino, siamo pionieri nell'integrazione tra esperienza centenaria e innovazione tecnologica.
                   </p>
                   <p className="text-muted-foreground">
-                    Le nostre centrali idroelettriche rappresentano un perfetto equilibrio tra tradizione e innovazione tecnologica. Grazie a continui investimenti in modernizzazione e manutenzione, garantiamo efficienza operativa e massimo rispetto per l'ambiente.
+                    Le nostre centrali sono state modernizzate con sistemi di <strong className="text-foreground">monitoraggio AI</strong>, controllo remoto e analytics avanzati. Ottimizziamo i flussi energetici in tempo reale, miglioriamo costantemente la produttività e garantiamo efficienza operativa 24/7 grazie a tecnologie predittive.
                   </p>
                   <p className="text-muted-foreground">
-                    Crediamo fermamente nel ruolo dell'energia idroelettrica come pilastro della transizione energetica, offrendo al territorio una fonte di energia affidabile, sostenibile e completamente rinnovabile.
+                    Siamo storia, ma soprattutto futuro: crediamo nell'energia idroelettrica potenziata dall'intelligenza artificiale come pilastro della transizione energetica, offrendo al territorio energia <strong className="text-foreground">affidabile, sostenibile e smart</strong>.
                   </p>
                 </motion.div>
                 <motion.div 
@@ -257,7 +358,7 @@ export default function HomePage() {
                 >
                   <img 
                     src="/Screenshot_2025-11-18_alle_18.56.32.png"
-                    alt="Losetta Energia - Centrale idroelettrica"
+                    alt="Ygreen.tech - Centrale idroelettrica"
                     className="w-full h-full object-cover"
                   />
                 </motion.div>
@@ -266,7 +367,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="contatti" className="py-20">
+        <section id="contatti" className="py-20 bg-muted/30">
           <div className="container mx-auto px-4">
             <motion.div 
               className="max-w-3xl mx-auto text-center space-y-6"
@@ -274,7 +375,7 @@ export default function HomePage() {
             >
               <h3 className="text-3xl md:text-4xl font-bold">Entra in Contatto</h3>
               <p className="text-muted-foreground">
-                Per informazioni sulla nostra attività o per richieste di collaborazione
+                Per informazioni sulla nostra tecnologia o per richieste di collaborazione
               </p>
               <Card className="text-left">
                 <CardContent className="p-8 space-y-4">
@@ -289,14 +390,14 @@ export default function HomePage() {
                     <Zap className="w-5 h-5 text-primary mt-1" />
                     <div>
                       <p className="font-medium">Settore</p>
-                      <p className="text-sm text-muted-foreground">Produzione Energia Idroelettrica</p>
+                      <p className="text-sm text-muted-foreground">Produzione Energia Idroelettrica + Tech AI</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <TrendingUp className="w-5 h-5 text-primary mt-1" />
                     <div>
                       <p className="font-medium">Dal</p>
-                      <p className="text-sm text-muted-foreground">1923 - Oltre 100 anni di energia pulita</p>
+                      <p className="text-sm text-muted-foreground">1923 - Storia e Tecnologia per il Futuro</p>
                     </div>
                   </div>
                 </CardContent>
@@ -315,12 +416,12 @@ export default function HomePage() {
                   <Droplets className="w-5 h-5 text-primary-foreground" />
                 </div>
                 <div>
-                  <p className="font-bold">Ygreen</p>
-                  <p className="text-xs text-muted-foreground">di Losetta Srl</p>
+                  <p className="font-bold">Ygreen.tech</p>
+                  <p className="text-xs text-muted-foreground">Storia e Tecnologia per il Futuro</p>
                 </div>
               </div>
               <p className="text-sm text-muted-foreground">
-                Energia pulita e rinnovabile dal 1923
+                Energia pulita dal 1923, ottimizzata con AI e monitoraggio 24/7
               </p>
             </div>
             
@@ -337,7 +438,7 @@ export default function HomePage() {
           
           <div className="border-t mt-8 pt-8 text-center">
             <p className="text-sm text-muted-foreground">
-              © 2025 Ygreen - Losetta Srl. Tutti i diritti riservati.
+              © 2025 Ygreen.tech - Losetta Srl. Tutti i diritti riservati.
             </p>
           </div>
         </div>
