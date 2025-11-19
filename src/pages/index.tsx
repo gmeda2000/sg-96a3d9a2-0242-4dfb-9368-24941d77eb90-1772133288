@@ -12,7 +12,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function HomePage() {
   const { t } = useLanguage();
-  
+
   const fadeInUp = {
     initial: { opacity: 0, y: 20 },
     whileInView: { opacity: 1, y: 0 },
@@ -64,28 +64,28 @@ export default function HomePage() {
       </header>
 
       <main>
-        <motion.section 
+        <motion.section
           className="relative py-24 md:py-32 overflow-hidden"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.8 }}
-        >
+          transition={{ duration: 0.8 }}>
+
           <div className="absolute inset-0 bg-[url('/Screenshot_2025-11-18_alle_18.37.24.png')] bg-cover bg-center grayscale opacity-20"></div>
           <div className="absolute inset-0 bg-gradient-to-b from-background/50 via-background/30 to-background"></div>
           <div className="container mx-auto px-4 relative z-10">
-            <motion.div 
+            <motion.div
               className="max-w-3xl mx-auto text-center space-y-6"
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-            >
+              transition={{ duration: 0.8, delay: 0.2 }}>
+
               <Badge variant="secondary" className="mb-4">
                 <Leaf className="w-3 h-3 mr-1" />
                 {t("hero.subtitle")}
               </Badge>
               <h2 className="text-4xl md:text-6xl font-bold tracking-tight">
                 {t("hero.title")}
-                <span className="block text-primary mt-2">{t("hero.description")}</span>
+                <span className="block text-primary mt-2" style={{ lineHeight: "1", fontSize: "32px" }}>Un secolo di esperienza incontra l'innovazione: ottimizziamo i flussi energetici, miglioriamo la produttività e monitoriamo le performance 24/7 con sistemi AI avanzati.</span>
               </h2>
               <div className="flex flex-wrap gap-4 justify-center pt-4">
                 <Button size="lg" className="gap-2">
@@ -102,10 +102,10 @@ export default function HomePage() {
 
         <section id="produzione" className="py-16 bg-gradient-to-br from-primary/5 via-secondary/5 to-accent/5">
           <div className="container mx-auto px-4">
-            <motion.div 
+            <motion.div
               className="max-w-5xl mx-auto"
-              {...fadeInUp}
-            >
+              {...fadeInUp}>
+
               <div className="text-center mb-8">
                 <Badge variant="outline" className="mb-4">
                   <TrendingUp className="w-3 h-3 mr-1" />
@@ -162,10 +162,10 @@ export default function HomePage() {
 
         <section id="tecnologia" className="py-20">
           <div className="container mx-auto px-4">
-            <motion.div 
+            <motion.div
               className="text-center mb-12"
-              {...fadeInUp}
-            >
+              {...fadeInUp}>
+
               <Badge variant="outline" className="mb-4">
                 <Zap className="w-3 h-3 mr-1" />
                 {t("plants.badge")}
@@ -176,34 +176,34 @@ export default function HomePage() {
               </p>
             </motion.div>
 
-            <motion.div 
+            <motion.div
               className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto"
               variants={staggerContainer}
               initial="initial"
               whileInView="whileInView"
-              viewport={{ once: true }}
-            >
+              viewport={{ once: true }}>
+
               {[
-                {
-                  icon: Zap,
-                  title: t("sustainability.item1.title"),
-                  description: t("sustainability.item1.description"),
-                  color: "primary"
-                },
-                {
-                  icon: TrendingUp,
-                  title: t("sustainability.item3.title"),
-                  description: t("sustainability.item3.description"),
-                  color: "secondary"
-                },
-                {
-                  icon: Award,
-                  title: t("sustainability.item4.title"),
-                  description: t("sustainability.item4.description"),
-                  color: "accent"
-                }
-              ].map((item, index) => (
-                <motion.div key={index} variants={fadeInUp}>
+              {
+                icon: Zap,
+                title: t("sustainability.item1.title"),
+                description: t("sustainability.item1.description"),
+                color: "primary"
+              },
+              {
+                icon: TrendingUp,
+                title: t("sustainability.item3.title"),
+                description: t("sustainability.item3.description"),
+                color: "secondary"
+              },
+              {
+                icon: Award,
+                title: t("sustainability.item4.title"),
+                description: t("sustainability.item4.description"),
+                color: "accent"
+              }].
+              map((item, index) =>
+              <motion.div key={index} variants={fadeInUp}>
                   <Card className="h-full hover:shadow-lg transition-shadow">
                     <CardContent className="p-6 text-center space-y-3">
                       <div className={`w-14 h-14 bg-${item.color}/10 rounded-full flex items-center justify-center mx-auto`}>
@@ -214,13 +214,13 @@ export default function HomePage() {
                     </CardContent>
                   </Card>
                 </motion.div>
-              ))}
+              )}
             </motion.div>
 
-            <motion.div 
+            <motion.div
               className="mt-12 max-w-3xl mx-auto"
-              {...fadeInUp}
-            >
+              {...fadeInUp}>
+
               <Card className="bg-gradient-to-br from-primary/5 to-secondary/5">
                 <CardContent className="p-8">
                   <h4 className="font-bold text-xl mb-4 text-center">{t("about.feature2.title")}</h4>
@@ -262,10 +262,10 @@ export default function HomePage() {
 
         <section id="sostenibilita" className="py-20 bg-muted/30">
           <div className="container mx-auto px-4">
-            <motion.div 
+            <motion.div
               className="text-center mb-12"
-              {...fadeInUp}
-            >
+              {...fadeInUp}>
+
               <Badge variant="outline" className="mb-4">
                 <Leaf className="w-3 h-3 mr-1" />
                 {t("sustainability.badge")}
@@ -276,34 +276,34 @@ export default function HomePage() {
               </p>
             </motion.div>
 
-            <motion.div 
+            <motion.div
               className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto"
               variants={staggerContainer}
               initial="initial"
               whileInView="whileInView"
-              viewport={{ once: true }}
-            >
+              viewport={{ once: true }}>
+
               {[
-                {
-                  icon: Droplets,
-                  title: t("about.feature2.title"),
-                  description: t("about.feature2.description"),
-                  color: "primary"
-                },
-                {
-                  icon: Leaf,
-                  title: t("sustainability.item1.title"),
-                  description: t("sustainability.item1.description"),
-                  color: "secondary"
-                },
-                {
-                  icon: Award,
-                  title: t("about.feature3.title"),
-                  description: t("about.feature3.description"),
-                  color: "accent"
-                }
-              ].map((item, index) => (
-                <motion.div key={index} variants={fadeInUp}>
+              {
+                icon: Droplets,
+                title: t("about.feature2.title"),
+                description: t("about.feature2.description"),
+                color: "primary"
+              },
+              {
+                icon: Leaf,
+                title: t("sustainability.item1.title"),
+                description: t("sustainability.item1.description"),
+                color: "secondary"
+              },
+              {
+                icon: Award,
+                title: t("about.feature3.title"),
+                description: t("about.feature3.description"),
+                color: "accent"
+              }].
+              map((item, index) =>
+              <motion.div key={index} variants={fadeInUp}>
                   <Card>
                     <CardContent className="p-6 text-center space-y-3">
                       <div className={`w-14 h-14 bg-${item.color}/10 rounded-full flex items-center justify-center mx-auto`}>
@@ -314,7 +314,7 @@ export default function HomePage() {
                     </CardContent>
                   </Card>
                 </motion.div>
-              ))}
+              )}
             </motion.div>
           </div>
         </section>
@@ -322,23 +322,23 @@ export default function HomePage() {
         <section id="chi-siamo" className="py-20">
           <div className="container mx-auto px-4">
             <div className="max-w-4xl mx-auto">
-              <motion.div 
+              <motion.div
                 className="text-center mb-12"
-                {...fadeInUp}
-              >
+                {...fadeInUp}>
+
                 <h3 className="text-3xl md:text-4xl font-bold mb-4">{t("nav.aboutUs")}</h3>
                 <p className="text-muted-foreground">
                   {t("about.badge")}
                 </p>
               </motion.div>
 
-              <motion.div 
+              <motion.div
                 className="grid md:grid-cols-2 gap-8 items-center"
                 variants={staggerContainer}
                 initial="initial"
                 whileInView="whileInView"
-                viewport={{ once: true }}
-              >
+                viewport={{ once: true }}>
+
                 <motion.div className="space-y-4" variants={fadeInUp}>
                   <p className="text-muted-foreground">
                     {t("about.description")}
@@ -350,15 +350,15 @@ export default function HomePage() {
                     {t("sustainability.description")}
                   </p>
                 </motion.div>
-                <motion.div 
+                <motion.div
                   className="relative h-[400px] rounded-xl overflow-hidden"
-                  variants={fadeInUp}
-                >
-                  <img 
+                  variants={fadeInUp}>
+
+                  <img
                     src="/Screenshot_2025-11-18_alle_18.56.32.png"
                     alt="Ygreen.tech"
-                    className="w-full h-full object-cover"
-                  />
+                    className="w-full h-full object-cover" />
+
                 </motion.div>
               </motion.div>
             </div>
@@ -367,10 +367,10 @@ export default function HomePage() {
 
         <section id="contatti" className="py-20 bg-muted/30">
           <div className="container mx-auto px-4">
-            <motion.div 
+            <motion.div
               className="max-w-3xl mx-auto text-center space-y-6"
-              {...fadeInUp}
-            >
+              {...fadeInUp}>
+
               <h3 className="text-3xl md:text-4xl font-bold">{t("contact.title")}</h3>
               <p className="text-muted-foreground">
                 {t("contact.description")}
@@ -438,6 +438,6 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
-    </div>
-  );
+    </div>);
+
 }
