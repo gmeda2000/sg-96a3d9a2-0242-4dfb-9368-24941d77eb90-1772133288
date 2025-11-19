@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { LogIn, LogOut, UserCircle, Settings } from "lucide-react";
-import { useAuth } from "@/lib/supabase-auth";
+import { useAuth } from "@/lib/supabase-auth.tsx";
 import { useRouter } from "next/router";
 import {
   DropdownMenu,
@@ -51,9 +51,9 @@ export function LoginButton() {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-9 w-9 rounded-full">
           <Avatar className="h-8 w-8">
-            <AvatarImage src={user.image} alt={user.name} />
+            <AvatarImage src={user.user_metadata.avatar_url} alt={user.user_metadata.full_name} />
             <AvatarFallback className="bg-primary text-primary-foreground">
-              {user.name.charAt(0).toUpperCase()}
+              {user.user_metadata.full_name?.charAt(0).toUpperCase() || user.email?.charAt(0).toUpperCase()}
             </AvatarFallback>
           </Avatar>
         </Button>
@@ -61,7 +61,7 @@ export function LoginButton() {
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuLabel>
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user.name}</p>
+            <p className="text-sm font-medium leading-none">{user.user_metadata.full_name || user.email}</p>
             <p className="text-xs leading-none text-muted-foreground">
               {user.email}
             </p>
