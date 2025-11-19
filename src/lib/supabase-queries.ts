@@ -1,5 +1,5 @@
-
-import { supabase, type Database } from "./supabase";
+import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 
 type PowerPlant = Database["public"]["Tables"]["power_plants"]["Row"];
 type ProductionLog = Database["public"]["Tables"]["production_logs"]["Row"];
