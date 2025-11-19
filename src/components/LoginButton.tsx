@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { LogIn, LogOut, UserCircle, Settings } from "lucide-react";
-import { useAuth } from "@/lib/supabase-auth.tsx";
+import { useAuth } from "@/lib/supabase-auth";
 import { useRouter } from "next/router";
 import {
   DropdownMenu,

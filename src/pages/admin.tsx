@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 /* import { getPowerPlants, getUnresolvedAlerts } from "@/lib/supabase-queries"; */
-import { useAuth } from "@/lib/supabase-auth.tsx";
+import { useAuth } from "@/lib/supabase-auth";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
