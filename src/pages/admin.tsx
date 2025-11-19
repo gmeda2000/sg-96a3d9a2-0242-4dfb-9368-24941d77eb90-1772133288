@@ -1,146 +1,98 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import { getCurrentUser, type User } from "@/lib/supabase-auth";
-import { getPowerPlants, getActiveAlerts, getTotalProduction } from "@/lib/supabase-queries";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { 
-  Zap, 
-  TrendingUp, 
-  Activity, 
-  AlertCircle,
-  Settings,
-  BarChart3,
-  Database,
-  Shield,
-  ArrowLeft,
-  Loader2
-} from "lucide-react";
 import Link from "next/link";
+/* import { getPowerPlants, getUnresolvedAlerts } from "@/lib/supabase-queries"; */
+import { useAuth } from "@/lib/supabase-auth";
+import { Button } from "@/components/ui/button";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Power, AlertTriangle, BarChart, HardHat, ArrowLeft, Shield, Activity, PlusCircle, Settings, Book } from "lucide-react";
+import { StatCounter } from "@/components/StatCounter";
 
-export default function AdminPage() {
-  const [user, setUser] = useState<User | null>(null);
-  const [mounted, setMounted] = useState(false);
-  const [loading, setLoading] = useState(true);
+const quickActions = [
+  {
+    title: "Aggiungi Centrale",
+    description: "Registra una nuova centrale idroelettrica.",
+    icon: PlusCircle,
+  },
+  {
+    title: "Gestisci Avvisi",
+    description: "Visualizza e risolvi avvisi di sistema.",
+    icon: AlertTriangle,
+  },
+  {
+    title: "Configurazione",
+    description: "Impostazioni generali del sistema.",
+    icon: Settings,
+  },
+  {
+    title: "Documentazione",
+    description: "Consulta le guide e i manuali.",
+    icon: Book,
+  },
+];
+
+export default function AdminDashboard() {
+  const { user, loading, signOut } = useAuth();
+  const router = useRouter();
+  
+  /*
+  const [powerPlants, setPowerPlants] = useState([]);
+  const [alerts, setAlerts] = useState([]);
+  */
   const [stats, setStats] = useState({
+    totalPlants: 0,
+    onlinePlants: 0,
     totalProduction: 0,
+    unresolvedAlerts: 0,
     activePlants: 0,
     averageEfficiency: 0,
-    activeAlerts: 0
   });
-  const router = useRouter();
 
   useEffect(() => {
-    setMounted(true);
-    loadDashboardData();
-  }, [router]);
-
-  const loadDashboardData = async () => {
-    try {
-      const currentUser = await getCurrentUser();
-      
-      if (!currentUser) {
-        router.push("/");
-        return;
-      }
-
-      setUser(currentUser);
-
-      const [plants, alerts, totalProduction] = await Promise.all([
-        getPowerPlants(),
-        getActiveAlerts(),
-        getTotalProduction()
-      ]);
-
-      const onlinePlants = plants.filter(p => p.status === "online");
-      const avgEfficiency = onlinePlants.length > 0
-        ? onlinePlants.reduce((sum, p) => sum + p.efficiency_percent, 0) / onlinePlants.length
-        : 0;
-
-      setStats({
-        totalProduction: onlinePlants.reduce((sum, p) => sum + p.current_production_mw, 0),
-        activePlants: onlinePlants.length,
-        averageEfficiency: avgEfficiency,
-        activeAlerts: alerts.length
-      });
-    } catch (error) {
-      console.error("Error loading dashboard data:", error);
-    } finally {
-      setLoading(false);
+    if (!loading && !user) {
+      router.push("/");
     }
-  };
+  }, [user, loading, router]);
 
-  if (!mounted || loading) {
+  /*
+  useEffect(() => {
+    if (user) {
+      const fetchData = async () => {
+        const plantsData = await getPowerPlants();
+        const alertsData = await getUnresolvedAlerts();
+        
+        setPowerPlants(plantsData);
+        setAlerts(alertsData);
+
+        const onlinePlants = plantsData.filter(p => p.status === 'online').length;
+        const totalProduction = plantsData.reduce((acc, p) => acc + p.current_production_mw, 0);
+
+        setStats({
+          totalPlants: plantsData.length,
+          onlinePlants: onlinePlants,
+          totalProduction: totalProduction,
+          unresolvedAlerts: alertsData.length,
+          activePlants: onlinePlants,
+          averageEfficiency: plantsData.length > 0 ? plantsData.reduce((acc, p) => acc + p.efficiency_percent, 0) / plantsData.length : 0,
+        });
+      };
+      fetchData();
+    }
+  }, [user]);
+  */
+
+  if (loading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+        <div className="text-center">
+          <h1 className="text-2xl font-bold mb-4">Dashboard Admin</h1>
+          <p className="text-muted-foreground">Caricamento in corso...</p>
+        </div>
       </div>
     );
   }
-
-  if (!user) {
-    return null;
-  }
-
-  const dashboardStats = [
-    {
-      title: "Produzione Attuale",
-      value: `${stats.totalProduction.toFixed(1)} MW`,
-      icon: Zap,
-      trend: "In tempo reale",
-      color: "text-primary"
-    },
-    {
-      title: "Efficienza Media",
-      value: `${stats.averageEfficiency.toFixed(1)}%`,
-      icon: TrendingUp,
-      trend: "Ottimale",
-      color: "text-secondary"
-    },
-    {
-      title: "Centrali Online",
-      value: stats.activePlants.toString(),
-      icon: Activity,
-      trend: "Operative",
-      color: "text-accent"
-    },
-    {
-      title: "Alert Attivi",
-      value: stats.activeAlerts.toString(),
-      icon: AlertCircle,
-      trend: stats.activeAlerts === 0 ? "Nessuno" : "Da Verificare",
-      color: stats.activeAlerts > 0 ? "text-destructive" : "text-muted-foreground"
-    }
-  ];
-
-  const quickActions = [
-    {
-      title: "Monitoraggio Impianti",
-      description: "Visualizza stato in tempo reale",
-      icon: Activity,
-      href: "#"
-    },
-    {
-      title: "Analytics & Report",
-      description: "Dashboard dati e statistiche",
-      icon: BarChart3,
-      href: "#"
-    },
-    {
-      title: "Gestione Database",
-      description: "Configurazione dati storici",
-      icon: Database,
-      href: "#"
-    },
-    {
-      title: "Impostazioni Sistema",
-      description: "Configurazione e sicurezza",
-      icon: Settings,
-      href: "#"
-    }
-  ];
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/20">
@@ -161,7 +113,7 @@ export default function AdminPage() {
           </div>
           <div className="flex items-center gap-3">
             <Badge variant="secondary">
-              {user.name}
+              {user.email}
             </Badge>
           </div>
         </div>
@@ -170,36 +122,69 @@ export default function AdminPage() {
       <main className="container mx-auto px-4 py-8">
         <div className="max-w-7xl mx-auto space-y-8">
           <div>
-            <h2 className="text-3xl font-bold mb-2">Benvenuto, {user.name.split(" ")[0]}</h2>
+            <h2 className="text-3xl font-bold mb-2">Benvenuto</h2>
             <p className="text-muted-foreground">
               Dashboard di controllo e monitoraggio Ygreen.tech
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {dashboardStats.map((stat, index) => (
-              <Card key={index}>
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between mb-2">
-                    <stat.icon className={`w-5 h-5 ${stat.color}`} />
-                    <Badge variant="outline" className="text-xs">
-                      {stat.trend}
-                    </Badge>
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold">{stat.value}</p>
-                    <p className="text-sm text-muted-foreground mt-1">
-                      {stat.title}
-                    </p>
-                  </div>
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Centrali Online</CardTitle>
+                <Power className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  <StatCounter end={stats.onlinePlants} />
+                </div>
+                <p className="text-sm text-muted-foreground">Centrali online / Totali</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Produzione Attuale</CardTitle>
+                <BarChart className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  <StatCounter end={stats.totalProduction} decimals={2} /> MW
+                </div>
+                <p className="text-sm text-muted-foreground">Potenza totale generata</p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Avvisi Attivi</CardTitle>
+                <AlertTriangle className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  <StatCounter end={stats.unresolvedAlerts} />
+                </div>
+                <p className="text-sm text-muted-foreground">Problemi che richiedono attenzione</p>
+              </CardContent>
+            </Card>
+            
+            <Card>
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <CardTitle className="text-sm font-medium">Operatori</CardTitle>
+                    <HardHat className="h-4 w-4 text-muted-foreground" />
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">
+                        <StatCounter end={1} />
+                    </div>
+                    <p className="text-sm text-muted-foreground">Utenti con accesso admin</p>
                 </CardContent>
-              </Card>
-            ))}
+            </Card>
           </div>
 
           <div>
             <h3 className="text-xl font-bold mb-4">Azioni Rapide</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {quickActions.map((action, index) => (
                 <Card key={index} className="hover:shadow-lg transition-shadow cursor-pointer">
                   <CardHeader className="pb-3">
@@ -268,6 +253,27 @@ export default function AdminPage() {
               </div>
             </CardContent>
           </Card>
+
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+            <Card className="col-span-4">
+              <CardHeader>
+                <CardTitle>Centrali Idroelettriche</CardTitle>
+              </CardHeader>
+              <CardContent className="pl-2">
+                <p>Elenco delle centrali non disponibile. Esegui lo script SQL.</p>
+                {/* Qui andrà la tabella con le centrali */}
+              </CardContent>
+            </Card>
+            <Card className="col-span-3">
+              <CardHeader>
+                <CardTitle>Avvisi Recenti</CardTitle>
+              </CardHeader>
+              <CardContent>
+                 <p>Elenco avvisi non disponibile. Esegui lo script SQL.</p>
+                {/* Qui andrà la lista degli avvisi */}
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </main>
     </div>

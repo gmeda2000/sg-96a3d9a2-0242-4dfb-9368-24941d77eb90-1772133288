@@ -1,75 +1,75 @@
-import { supabase } from "@/integrations/supabase/client";
 
-export interface User {
-  id: string;
-  email: string;
-  name: string;
-  image?: string;
+import { createContext, useContext, useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import type { User, Session } from "@supabase/supabase-js";
+
+interface AuthContextType {
+  user: User | null;
+  loading: boolean;
+  signOut: () => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
 }
 
-export const signInWithGoogle = async () => {
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: "google",
-    options: {
-      redirectTo: `${window.location.origin}/admin`,
-      queryParams: {
-        access_type: "offline",
-        prompt: "consent",
-      },
-    },
-  });
+const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-  if (error) {
-    console.error("Error signing in with Google:", error);
-    throw error;
-  }
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  return data;
-};
+  useEffect(() => {
+    const getSession = async () => {
+      try {
+        setLoading(true);
+        const { data: { session } } = await supabase.auth.getSession();
+        setUser(session?.user ?? null);
+      } catch (error) {
+        console.error("Error getting session:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-export const signOut = async () => {
-  const { error } = await supabase.auth.signOut();
-  if (error) {
-    console.error("Error signing out:", error);
-    throw error;
-  }
-};
+    getSession();
 
-export const getCurrentUser = async (): Promise<User | null> => {
-  const { data: { user } } = await supabase.auth.getUser();
-  
-  if (!user) return null;
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        setUser(session?.user ?? null);
+        setLoading(false);
+      }
+    );
 
-  return {
-    id: user.id,
-    email: user.email || "",
-    name: user.user_metadata?.full_name || user.email?.split("@")[0] || "User",
-    image: user.user_metadata?.avatar_url,
-  };
-};
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, []);
 
-export const getSession = async () => {
-  const { data: { session } } = await supabase.auth.getSession();
-  return session;
-};
-
-export const onAuthStateChange = (callback: (user: User | null) => void) => {
-  return supabase.auth.onAuthStateChange(async (event, session) => {
-    if (session?.user) {
-      const user: User = {
-        id: session.user.id,
-        email: session.user.email || "",
-        name: session.user.user_metadata?.full_name || session.user.email?.split("@")[0] || "User",
-        image: session.user.user_metadata?.avatar_url,
-      };
-      callback(user);
-    } else {
-      callback(null);
+  const signInWithGoogle = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+    });
+    if (error) {
+      console.error("Error signing in with Google:", error);
     }
-  });
-};
+  };
 
-export const isAdmin = async (userId: string): Promise<boolean> => {
-  const { data: { user } } = await supabase.auth.getUser();
-  return user?.id === userId;
+  const signOut = async () => {
+    await supabase.auth.signOut();
+  };
+
+  const value = {
+    user,
+    loading,
+    signOut,
+    signInWithGoogle,
+  };
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export const useAuth = (): AuthContextType => {
+  const context = useContext(AuthContext);
+  if (context === undefined) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
 };
