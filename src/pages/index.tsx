@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -85,7 +84,7 @@ export default function HomePage() {
               </Badge>
               <h2 className="text-4xl md:text-6xl font-bold tracking-tight">
                 {t("hero.title")}
-                <span className="block text-primary mt-2" style={{ lineHeight: "1", fontSize: "32px" }}>Un secolo di esperienza incontra l'innovazione: ottimizziamo i flussi energetici, miglioriamo la produttività e monitoriamo le performance 24/7 con sistemi AI avanzati.</span>
+                <span className="block text-primary mt-2" style={{ lineHeight: "1", fontSize: "32px" }}>{t("hero.banner")}</span>
               </h2>
               <div className="flex flex-wrap gap-4 justify-center pt-4">
                 <Button size="lg" className="gap-2">

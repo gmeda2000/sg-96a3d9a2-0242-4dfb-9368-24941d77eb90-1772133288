@@ -24,6 +24,7 @@ const translations = {
     // Hero Section
     "hero.title": "Energia Pulita",
     "hero.subtitle": "dalle Alpi Piemontesi",
+    "hero.banner": "Energia pulita per un futuro sostenibile",
     "hero.description": "Due centrali idroelettriche a Robassomero che producono energia rinnovabile rispettando l'ambiente e il territorio",
     "hero.cta": "Scopri di più",
     "hero.stats": "Statistiche in Tempo Reale",
@@ -174,6 +175,7 @@ const translations = {
     // Hero Section
     "hero.title": "Clean Energy",
     "hero.subtitle": "from the Piedmont Alps",
+    "hero.banner": "Clean energy for a sustainable future",
     "hero.description": "Two hydroelectric plants in Robassomero producing renewable energy while respecting the environment and territory",
     "hero.cta": "Learn More",
     "hero.stats": "Real-Time Statistics",
