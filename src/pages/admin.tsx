@@ -1,7 +1,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
-import { getStoredUser, type User } from "@/lib/auth";
+import { getCurrentUser, type User } from "@/lib/supabase-auth";
+import { getPowerPlants, getActiveAlerts, getTotalProduction } from "@/lib/supabase-queries";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -14,58 +15,103 @@ import {
   BarChart3,
   Database,
   Shield,
-  ArrowLeft
+  ArrowLeft,
+  Loader2
 } from "lucide-react";
 import Link from "next/link";
 
 export default function AdminPage() {
   const [user, setUser] = useState<User | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState({
+    totalProduction: 0,
+    activePlants: 0,
+    averageEfficiency: 0,
+    activeAlerts: 0
+  });
   const router = useRouter();
 
   useEffect(() => {
     setMounted(true);
-    const currentUser = getStoredUser();
-    
-    if (!currentUser) {
-      router.push("/");
-    } else {
-      setUser(currentUser);
-    }
+    loadDashboardData();
   }, [router]);
 
-  if (!mounted || !user) {
+  const loadDashboardData = async () => {
+    try {
+      const currentUser = await getCurrentUser();
+      
+      if (!currentUser) {
+        router.push("/");
+        return;
+      }
+
+      setUser(currentUser);
+
+      const [plants, alerts, totalProduction] = await Promise.all([
+        getPowerPlants(),
+        getActiveAlerts(),
+        getTotalProduction()
+      ]);
+
+      const onlinePlants = plants.filter(p => p.status === "online");
+      const avgEfficiency = onlinePlants.length > 0
+        ? onlinePlants.reduce((sum, p) => sum + p.efficiency_percent, 0) / onlinePlants.length
+        : 0;
+
+      setStats({
+        totalProduction: onlinePlants.reduce((sum, p) => sum + p.current_production_mw, 0),
+        activePlants: onlinePlants.length,
+        averageEfficiency: avgEfficiency,
+        activeAlerts: alerts.length
+      });
+    } catch (error) {
+      console.error("Error loading dashboard data:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (!mounted || loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!user) {
     return null;
   }
 
-  const stats = [
+  const dashboardStats = [
     {
       title: "Produzione Attuale",
-      value: "2.8 MW",
+      value: `${stats.totalProduction.toFixed(1)} MW`,
       icon: Zap,
-      trend: "+5.2%",
+      trend: "In tempo reale",
       color: "text-primary"
     },
     {
-      title: "Efficienza Sistema",
-      value: "98.7%",
+      title: "Efficienza Media",
+      value: `${stats.averageEfficiency.toFixed(1)}%`,
       icon: TrendingUp,
-      trend: "+1.3%",
+      trend: "Ottimale",
       color: "text-secondary"
     },
     {
-      title: "Uptime",
-      value: "99.9%",
+      title: "Centrali Online",
+      value: stats.activePlants.toString(),
       icon: Activity,
-      trend: "Stabile",
+      trend: "Operative",
       color: "text-accent"
     },
     {
       title: "Alert Attivi",
-      value: "0",
+      value: stats.activeAlerts.toString(),
       icon: AlertCircle,
-      trend: "Nessuno",
-      color: "text-muted-foreground"
+      trend: stats.activeAlerts === 0 ? "Nessuno" : "Da Verificare",
+      color: stats.activeAlerts > 0 ? "text-destructive" : "text-muted-foreground"
     }
   ];
 
@@ -131,7 +177,7 @@ export default function AdminPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {stats.map((stat, index) => (
+            {dashboardStats.map((stat, index) => (
               <Card key={index}>
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between mb-2">
@@ -185,7 +231,7 @@ export default function AdminPage() {
                   <div className="flex-1">
                     <p className="font-medium text-sm">Tutti i sistemi operativi</p>
                     <p className="text-sm text-muted-foreground mt-1">
-                      Centrali monitorate 24/7 - Nessuna anomalia rilevata
+                      Centrali monitorate 24/7 - Dati in tempo reale da Supabase
                     </p>
                   </div>
                   <Badge variant="secondary">Live</Badge>
@@ -197,11 +243,11 @@ export default function AdminPage() {
                     <p className="text-sm text-muted-foreground mt-1">Monitoraggio Attivo</p>
                   </div>
                   <div className="text-center p-4 border rounded-lg">
-                    <p className="text-2xl font-bold text-secondary">2</p>
+                    <p className="text-2xl font-bold text-secondary">{stats.activePlants}</p>
                     <p className="text-sm text-muted-foreground mt-1">Centrali Online</p>
                   </div>
                   <div className="text-center p-4 border rounded-lg">
-                    <p className="text-2xl font-bold text-accent">98.7%</p>
+                    <p className="text-2xl font-bold text-accent">{stats.averageEfficiency.toFixed(1)}%</p>
                     <p className="text-sm text-muted-foreground mt-1">Efficienza Media</p>
                   </div>
                 </div>
@@ -209,15 +255,14 @@ export default function AdminPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-muted/30">
+          <Card className="bg-gradient-to-br from-primary/5 to-secondary/5">
             <CardContent className="p-6">
               <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-muted-foreground mt-0.5" />
+                <Shield className="w-5 h-5 text-primary mt-0.5" />
                 <div>
-                  <p className="text-sm font-medium">Nota di Sviluppo</p>
+                  <p className="text-sm font-medium">✅ Supabase Connesso</p>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Questa è una dashboard amministrativa demo. L'autenticazione Google reale può essere integrata connettendo Firebase o Supabase nelle impostazioni del progetto. 
-                    Attualmente utilizza un sistema di autenticazione mock per scopi di sviluppo.
+                    Autenticazione Google OAuth attiva e database in tempo reale. Tutti i dati sono sincronizzati con Supabase PostgreSQL.
                   </p>
                 </div>
               </div>

@@ -1,8 +1,8 @@
 
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { LogIn, LogOut, User } from "lucide-react";
-import { getStoredUser, setStoredUser, type User as UserType } from "@/lib/auth";
+import { LogIn, LogOut } from "lucide-react";
+import { signInWithGoogle, signOut, getCurrentUser, onAuthStateChange, type User } from "@/lib/supabase-auth";
 import { useRouter } from "next/router";
 import {
   DropdownMenu,
@@ -15,31 +15,49 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export function LoginButton() {
-  const [user, setUser] = useState<UserType | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
     setMounted(true);
-    setUser(getStoredUser());
+    
+    getCurrentUser().then(setUser);
+
+    const { data: { subscription } } = onAuthStateChange((user) => {
+      setUser(user);
+    });
+
+    return () => {
+      subscription.unsubscribe();
+    };
   }, []);
 
-  const handleLogin = () => {
-    const mockUser: UserType = {
-      id: "1",
-      email: "admin@ygreen.tech",
-      name: "Admin Ygreen",
-      image: undefined
-    };
-    setStoredUser(mockUser);
-    setUser(mockUser);
-    router.push("/admin");
+  const handleLogin = async () => {
+    try {
+      setLoading(true);
+      await signInWithGoogle();
+    } catch (error) {
+      console.error("Login error:", error);
+      alert("Errore durante il login. Riprova.");
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleLogout = () => {
-    setStoredUser(null);
-    setUser(null);
-    router.push("/");
+  const handleLogout = async () => {
+    try {
+      setLoading(true);
+      await signOut();
+      setUser(null);
+      router.push("/");
+    } catch (error) {
+      console.error("Logout error:", error);
+      alert("Errore durante il logout. Riprova.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   if (!mounted) {
@@ -53,9 +71,10 @@ export function LoginButton() {
         variant="outline"
         className="gap-2"
         size="sm"
+        disabled={loading}
       >
         <LogIn className="w-4 h-4" />
-        Login
+        {loading ? "Caricamento..." : "Login con Google"}
       </Button>
     );
   }
@@ -83,13 +102,12 @@ export function LoginButton() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={() => router.push("/admin")}>
-          <User className="mr-2 h-4 w-4" />
           Dashboard Admin
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={handleLogout}>
+        <DropdownMenuItem onClick={handleLogout} disabled={loading}>
           <LogOut className="mr-2 h-4 w-4" />
-          Logout
+          {loading ? "Uscita..." : "Logout"}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
