@@ -39,9 +39,7 @@ export default function HomePage() {
       <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-              <Droplets className="w-6 h-6 text-primary-foreground" />
-            </div>
+            <img src="/favicon.ico" alt="Ygreen.tech Logo" className="w-10 h-10 rounded-lg" />
             <h1 className="text-xl font-bold">Ygreen.tech</h1>
           </div>
           <nav className="hidden md:flex items-center gap-6">
@@ -409,9 +407,7 @@ export default function HomePage() {
           <div className="grid md:grid-cols-2 gap-8">
             <div className="space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                  <Droplets className="w-5 h-5 text-primary-foreground" />
-                </div>
+                <img src="/favicon.ico" alt="Ygreen.tech Logo" className="w-8 h-8 rounded-lg" />
                 <div>
                   <p className="font-bold">Ygreen.tech</p>
                   <p className="text-xs text-muted-foreground">{t("footer.description")}</p>
