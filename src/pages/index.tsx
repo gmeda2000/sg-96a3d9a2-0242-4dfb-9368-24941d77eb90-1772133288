@@ -350,12 +350,12 @@ export default function HomePage() {
                   </p>
                 </motion.div>
                 <motion.div
-                  className="relative h-[400px] rounded-xl overflow-hidden"
+                  className="relative h-[400px] rounded-2xl overflow-hidden shadow-2xl"
                   variants={fadeInUp}>
 
                   <img
-                    src="/Screenshot_2025-11-18_alle_18.56.32.png"
-                    alt="Ygreen.tech"
+                    src="/ChatGPT_Image_Nov_20_2025_04_28_56_PM.png"
+                    alt={t("about.imageAlt")}
                     className="w-full h-full object-cover" />
 
                 </motion.div>
