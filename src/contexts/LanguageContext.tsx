@@ -42,7 +42,7 @@ const translations = {
     // About Section
     "about.badge": "La Nostra Storia",
     "about.title": "Energia Idroelettrica dal 1929",
-    "about.description": "Con sede a Robassomero, in provincia di Torino, gestiamo due moderne centrali idroelettriche che sfruttano la forza dell'acqua delle Alpi per produrre energia pulita e sostenibile. Il nostro impegno è quello di fornire energia rinnovabile preservando l'ecosistema locale.",
+    "about.description": "Con sede a Robassomero, in provincia di Torino, gestiamo quattro moderne centrali idroelettriche che sfruttano la forza dell'acqua delle Alpi per produrre energia pulita e sostenibile. Il nostro impegno è quello di fornire energia rinnovabile preservando l'ecosistema locale.",
     "about.feature1.title": "96 Anni",
     "about.feature1.description": "di esperienza nel settore idroelettrico",
     "about.feature2.title": "100% Rinnovabile",
@@ -193,7 +193,7 @@ const translations = {
     // About Section
     "about.badge": "Our Story",
     "about.title": "Hydroelectric Energy Since 1929",
-    "about.description": "Based in Robassomero, in the province of Turin, we manage two modern hydroelectric plants that harness the power of Alpine water to produce clean and sustainable energy. Our commitment is to provide renewable energy while preserving the local ecosystem.",
+    "about.description": "Based in Robassomero, in the province of Turin, we manage four modern hydroelectric plants that harness the power of Alpine water to produce clean and sustainable energy. Our commitment is to provide renewable energy while preserving the local ecosystem.",
     "about.feature1.title": "96 Years",
     "about.feature1.description": "of experience in hydroelectric sector",
     "about.feature2.title": "100% Renewable",
