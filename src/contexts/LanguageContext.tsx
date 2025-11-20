@@ -41,9 +41,9 @@ const translations = {
     
     // About Section
     "about.badge": "La Nostra Storia",
-    "about.title": "Energia Idroelettrica dal 1995",
+    "about.title": "Energia Idroelettrica dal 1929",
     "about.description": "Con sede a Robassomero, in provincia di Torino, gestiamo due moderne centrali idroelettriche che sfruttano la forza dell'acqua delle Alpi per produrre energia pulita e sostenibile. Il nostro impegno è quello di fornire energia rinnovabile preservando l'ecosistema locale.",
-    "about.feature1.title": "30 Anni",
+    "about.feature1.title": "96 Anni",
     "about.feature1.description": "di esperienza nel settore idroelettrico",
     "about.feature2.title": "100% Rinnovabile",
     "about.feature2.description": "energia pulita senza emissioni",
@@ -97,7 +97,7 @@ const translations = {
     "contact.form.send": "Invia Messaggio",
     
     // Footer
-    "footer.description": "Energia pulita e sostenibile dalle Alpi Piemontesi dal 1995",
+    "footer.description": "Energia pulita e sostenibile dalle Alpi Piemontesi dal 1929",
     "footer.company": "Azienda",
     "footer.about": "Chi Siamo",
     "footer.plants": "Centrali",
@@ -192,9 +192,9 @@ const translations = {
     
     // About Section
     "about.badge": "Our Story",
-    "about.title": "Hydroelectric Energy Since 1995",
+    "about.title": "Hydroelectric Energy Since 1929",
     "about.description": "Based in Robassomero, in the province of Turin, we manage two modern hydroelectric plants that harness the power of Alpine water to produce clean and sustainable energy. Our commitment is to provide renewable energy while preserving the local ecosystem.",
-    "about.feature1.title": "30 Years",
+    "about.feature1.title": "96 Years",
     "about.feature1.description": "of experience in hydroelectric sector",
     "about.feature2.title": "100% Renewable",
     "about.feature2.description": "clean energy without emissions",
@@ -248,7 +248,7 @@ const translations = {
     "contact.form.send": "Send Message",
     
     // Footer
-    "footer.description": "Clean and sustainable energy from the Piedmont Alps since 1995",
+    "footer.description": "Clean and sustainable energy from the Piedmont Alps since 1929",
     "footer.company": "Company",
     "footer.about": "About Us",
     "footer.plants": "Plants",
