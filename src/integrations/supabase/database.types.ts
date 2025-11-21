@@ -1,4 +1,4 @@
- 
+/* eslint-disable @typescript-eslint/no-empty-object-type */
 export type Json =
   | string
   | number
@@ -15,6 +15,218 @@ export type Database = {
   }
   public: {
     Tables: {
+      alert_configurations: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          id: string
+          is_active: boolean | null
+          metric: string
+          name: string
+          plant_id: string | null
+          severity: string
+          threshold_operator: string
+          threshold_value: number
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          metric: string
+          name: string
+          plant_id?: string | null
+          severity?: string
+          threshold_operator: string
+          threshold_value: number
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_active?: boolean | null
+          metric?: string
+          name?: string
+          plant_id?: string | null
+          severity?: string
+          threshold_operator?: string
+          threshold_value?: number
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alert_configurations_plant_id_fkey"
+            columns: ["plant_id"]
+            isOneToOne: false
+            referencedRelation: "power_plants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      alerts: {
+        Row: {
+          configuration_id: string | null
+          created_at: string | null
+          id: string
+          message: string
+          metric_value: number | null
+          plant_id: string
+          resolved: boolean | null
+          resolved_at: string | null
+          resolved_by: string | null
+          severity: string
+          timestamp: string | null
+          title: string
+        }
+        Insert: {
+          configuration_id?: string | null
+          created_at?: string | null
+          id?: string
+          message: string
+          metric_value?: number | null
+          plant_id: string
+          resolved?: boolean | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity: string
+          timestamp?: string | null
+          title: string
+        }
+        Update: {
+          configuration_id?: string | null
+          created_at?: string | null
+          id?: string
+          message?: string
+          metric_value?: number | null
+          plant_id?: string
+          resolved?: boolean | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          severity?: string
+          timestamp?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "alerts_configuration_id_fkey"
+            columns: ["configuration_id"]
+            isOneToOne: false
+            referencedRelation: "alert_configurations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alerts_plant_id_fkey"
+            columns: ["plant_id"]
+            isOneToOne: false
+            referencedRelation: "power_plants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "alerts_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      power_plants: {
+        Row: {
+          capacity_mw: number
+          commissioned_date: string | null
+          created_at: string | null
+          description: string | null
+          id: string
+          image_url: string | null
+          latitude: number | null
+          location: string
+          longitude: number | null
+          name: string
+          status: string
+          type: string
+          updated_at: string | null
+        }
+        Insert: {
+          capacity_mw: number
+          commissioned_date?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          latitude?: number | null
+          location: string
+          longitude?: number | null
+          name: string
+          status?: string
+          type: string
+          updated_at?: string | null
+        }
+        Update: {
+          capacity_mw?: number
+          commissioned_date?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          latitude?: number | null
+          location?: string
+          longitude?: number | null
+          name?: string
+          status?: string
+          type?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      production_logs: {
+        Row: {
+          created_at: string | null
+          efficiency_percent: number | null
+          energy_production_kwh: number | null
+          id: string
+          notes: string | null
+          plant_id: string
+          power_output_mw: number
+          reservoir_level_percent: number | null
+          timestamp: string | null
+          water_flow_m3s: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          efficiency_percent?: number | null
+          energy_production_kwh?: number | null
+          id?: string
+          notes?: string | null
+          plant_id: string
+          power_output_mw: number
+          reservoir_level_percent?: number | null
+          timestamp?: string | null
+          water_flow_m3s?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          efficiency_percent?: number | null
+          energy_production_kwh?: number | null
+          id?: string
+          notes?: string | null
+          plant_id?: string
+          power_output_mw?: number
+          reservoir_level_percent?: number | null
+          timestamp?: string | null
+          water_flow_m3s?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "production_logs_plant_id_fkey"
+            columns: ["plant_id"]
+            isOneToOne: false
+            referencedRelation: "power_plants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
