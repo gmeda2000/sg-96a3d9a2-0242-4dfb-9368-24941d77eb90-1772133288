@@ -1,91 +1,81 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 
-type ScrapeResponse = {
-  waterFlow: number;
-  timestamp: string;
-  rawHtml?: string;
-} | {
-  error: string;
-};
-
 export default async function handler(
   req: NextApiRequest,
-  res: NextApiResponse<ScrapeResponse>
+  res: NextApiResponse
 ) {
-  // Handle CORS
+  // Set CORS headers
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
 
+  // Handle preflight
   if (req.method === "OPTIONS") {
-    return res.status(200).end();
+    res.status(200).end();
+    return;
   }
 
+  // Only allow GET
   if (req.method !== "GET") {
-    return res.status(405).json({ error: "Method not allowed" });
+    res.status(405).json({ error: "Method not allowed" });
+    return;
   }
 
   try {
     const targetUrl = "https://www.weincloud.net/dashboard/publish/archieasyaccess/SensoriProvincia_Losetta";
     
-    console.log("[Scrape API] Fetching WeinCloud dashboard...");
+    console.log("[Scrape API] Starting scrape...");
     
-    // Fetch the WeinCloud page
     const response = await fetch(targetUrl, {
       headers: {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
-        "Accept-Language": "en-US,en;q=0.5",
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
       },
     });
 
     if (!response.ok) {
-      console.error(`[Scrape API] Fetch failed: ${response.statusText}`);
-      throw new Error(`Failed to fetch: ${response.statusText}`);
+      throw new Error(`Fetch failed: ${response.statusText}`);
     }
 
     const html = await response.text();
-    console.log(`[Scrape API] Received ${html.length} characters of HTML`);
+    console.log(`[Scrape API] Got ${html.length} chars`);
     
-    // Parse the HTML to extract water flow value
-    // This regex looks for patterns like "l/s" or "L/s" with a number before it
-    const waterFlowRegex = /(\d+(?:\.\d+)?)\s*(?:l\/s|L\/s|liters\/sec)/i;
-    const match = html.match(waterFlowRegex);
-
-    if (!match) {
-      console.log("[Scrape API] Primary regex failed, trying alternative patterns...");
-      // Try alternative patterns - look for any numeric value near "flow" or "portata"
-      const altRegex = /(?:flow|portata|flusso).*?(\d+(?:\.\d+)?)/i;
-      const altMatch = html.match(altRegex);
-      
-      if (!altMatch) {
-        console.error("[Scrape API] No water flow value found in page");
-        return res.status(404).json({ 
-          error: "Water flow value not found in page",
-          rawHtml: html.substring(0, 500)
-        } as any);
-      }
-      
-      const waterFlow = parseFloat(altMatch[1]);
-      console.log(`[Scrape API] Found water flow via alternative pattern: ${waterFlow} l/s`);
-      return res.status(200).json({
+    // Primary pattern: look for "X l/s" or "X L/s"
+    const primaryMatch = html.match(/(\d+(?:\.\d+)?)\s*(?:l\/s|L\/s)/i);
+    
+    if (primaryMatch) {
+      const waterFlow = parseFloat(primaryMatch[1]);
+      console.log(`[Scrape API] Found: ${waterFlow} l/s`);
+      res.status(200).json({
         waterFlow,
         timestamp: new Date().toISOString(),
       });
+      return;
     }
 
-    const waterFlow = parseFloat(match[1]);
-    console.log(`[Scrape API] Successfully scraped water flow: ${waterFlow} l/s`);
+    // Alternative: look for "flow" or "portata" followed by a number
+    const altMatch = html.match(/(?:flow|portata|flusso).*?(\d+(?:\.\d+)?)/i);
+    
+    if (altMatch) {
+      const waterFlow = parseFloat(altMatch[1]);
+      console.log(`[Scrape API] Found (alt): ${waterFlow} l/s`);
+      res.status(200).json({
+        waterFlow,
+        timestamp: new Date().toISOString(),
+      });
+      return;
+    }
 
-    return res.status(200).json({
-      waterFlow,
-      timestamp: new Date().toISOString(),
+    console.log("[Scrape API] No match found");
+    res.status(404).json({ 
+      error: "Water flow not found",
+      preview: html.substring(0, 200)
     });
 
   } catch (error) {
     console.error("[Scrape API] Error:", error);
-    return res.status(500).json({
-      error: error instanceof Error ? error.message : "Unknown error occurred",
+    res.status(500).json({
+      error: error instanceof Error ? error.message : "Unknown error",
     });
   }
 }
