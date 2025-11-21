@@ -8,8 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BarChart3, PlusCircle } from "lucide-react";
+import { BarChart3, PlusCircle, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { scrapingService } from "@/services/scrapingService";
 import type { Database } from "@/integrations/supabase/types";
 
 type PowerPlant = Database["public"]["Tables"]["power_plants"]["Row"];
@@ -21,6 +22,7 @@ export function ProductionManager() {
   const [logs, setLogs] = useState<ProductionLog[]>([]);
   const [selectedPlant, setSelectedPlant] = useState<string>("all");
   const [loading, setLoading] = useState(true);
+  const [scraping, setScraping] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
 
@@ -86,6 +88,74 @@ export function ProductionManager() {
       });
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleScrapeAndUpdate = async () => {
+    if (!selectedPlant || selectedPlant === "all") {
+      toast({
+        title: "Select a Plant",
+        description: "Please select a specific plant before scraping data",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    try {
+      setScraping(true);
+      toast({
+        title: "Scraping...",
+        description: "Fetching water flow data from WeinCloud dashboard",
+      });
+
+      // Scrape the water flow data
+      const scrapedData = await scrapingService.scrapeWaterFlow();
+      
+      if (!scrapedData) {
+        throw new Error("No data returned from scraping");
+      }
+
+      // Get the selected plant to calculate power
+      const plant = plants.find(p => p.id === selectedPlant);
+      if (!plant) {
+        throw new Error("Selected plant not found");
+      }
+
+      // Calculate estimated power from water flow (assuming 10m head height)
+      const estimatedPower = scrapingService.calculatePowerFromFlow(
+        scrapedData.waterFlow,
+        10, // Default head height in meters - adjust as needed
+        0.85 // Default efficiency - adjust as needed
+      );
+
+      // Create production log entry
+      const logData: ProductionLogInsert = {
+        plant_id: selectedPlant,
+        power_output_mw: estimatedPower,
+        water_flow_m3s: scrapedData.waterFlow / 1000, // Convert l/s to m³/s
+        timestamp: scrapedData.timestamp,
+        efficiency: 85, // Default efficiency percentage
+        temperature_c: null,
+      };
+
+      await productionService.create(logData);
+
+      toast({
+        title: "Success!",
+        description: `Water flow: ${scrapedData.waterFlow} l/s recorded successfully`,
+      });
+
+      // Reload the logs
+      loadPlantLogs(selectedPlant);
+    } catch (error) {
+      console.error("Scraping error:", error);
+      toast({
+        title: "Scraping Failed",
+        description: error instanceof Error ? error.message : "Failed to scrape and update data",
+        variant: "destructive",
+      });
+    } finally {
+      setScraping(false);
     }
   };
 
@@ -157,109 +227,114 @@ export function ProductionManager() {
             </SelectContent>
           </Select>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={(open) => {
-          setIsDialogOpen(open);
-          if (!open) resetForm();
-        }}>
-          <DialogTrigger asChild>
-            <Button className="gap-2">
-              <PlusCircle className="w-4 h-4" />
-              Add Log
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Add Production Log</DialogTitle>
-            </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="plant">Plant *</Label>
-                  <Select
-                    value={formData.plant_id}
-                    onValueChange={(value) => setFormData({ ...formData, plant_id: value })}
-                    required
-                  >
-                    <SelectTrigger>
-                      <SelectValue placeholder="Select a plant" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {plants.map((plant) => (
-                        <SelectItem key={plant.id} value={plant.id}>
-                          {plant.name}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            className="gap-2"
+            onClick={handleScrapeAndUpdate}
+            disabled={scraping || selectedPlant === "all"}
+          >
+            <RefreshCw className={`w-4 h-4 ${scraping ? "animate-spin" : ""}`} />
+            {scraping ? "Scraping..." : "Scrape WeinCloud"}
+          </Button>
+          <Dialog open={isDialogOpen} onOpenChange={(open) => {
+            setIsDialogOpen(open);
+            if (!open) resetForm();
+          }}>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Add Production Log</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="plant">Plant *</Label>
+                    <Select
+                      value={formData.plant_id}
+                      onValueChange={(value) => setFormData({ ...formData, plant_id: value })}
+                      required
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a plant" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {plants.map((plant) => (
+                          <SelectItem key={plant.id} value={plant.id}>
+                            {plant.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="timestamp">Timestamp *</Label>
+                    <Input
+                      id="timestamp"
+                      type="datetime-local"
+                      value={formData.timestamp}
+                      onChange={(e) => setFormData({ ...formData, timestamp: e.target.value })}
+                      required
+                    />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="timestamp">Timestamp *</Label>
-                  <Input
-                    id="timestamp"
-                    type="datetime-local"
-                    value={formData.timestamp}
-                    onChange={(e) => setFormData({ ...formData, timestamp: e.target.value })}
-                    required
-                  />
-                </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="power_output">Power Output (MW) *</Label>
-                  <Input
-                    id="power_output"
-                    type="number"
-                    step="0.01"
-                    value={formData.power_output_mw}
-                    onChange={(e) => setFormData({ ...formData, power_output_mw: parseFloat(e.target.value) })}
-                    required
-                  />
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="power_output">Power Output (MW) *</Label>
+                    <Input
+                      id="power_output"
+                      type="number"
+                      step="0.01"
+                      value={formData.power_output_mw}
+                      onChange={(e) => setFormData({ ...formData, power_output_mw: parseFloat(e.target.value) })}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="efficiency">Efficiency (%)</Label>
+                    <Input
+                      id="efficiency"
+                      type="number"
+                      step="0.01"
+                      value={formData.efficiency ?? ""}
+                      onChange={(e) => setFormData({ ...formData, efficiency: parseFloat(e.target.value) || null })}
+                    />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="efficiency">Efficiency (%)</Label>
-                  <Input
-                    id="efficiency"
-                    type="number"
-                    step="0.01"
-                    value={formData.efficiency ?? ""}
-                    onChange={(e) => setFormData({ ...formData, efficiency: parseFloat(e.target.value) || null })}
-                  />
-                </div>
-              </div>
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="water_flow">Water Flow (m³/s)</Label>
-                  <Input
-                    id="water_flow"
-                    type="number"
-                    step="0.01"
-                    value={formData.water_flow_m3s ?? ""}
-                    onChange={(e) => setFormData({ ...formData, water_flow_m3s: parseFloat(e.target.value) || null })}
-                  />
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="water_flow">Water Flow (m³/s)</Label>
+                    <Input
+                      id="water_flow"
+                      type="number"
+                      step="0.01"
+                      value={formData.water_flow_m3s ?? ""}
+                      onChange={(e) => setFormData({ ...formData, water_flow_m3s: parseFloat(e.target.value) || null })}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="temperature">Temperature (°C)</Label>
+                    <Input
+                      id="temperature"
+                      type="number"
+                      step="0.1"
+                      value={formData.temperature_c ?? ""}
+                      onChange={(e) => setFormData({ ...formData, temperature_c: parseFloat(e.target.value) || null })}
+                    />
+                  </div>
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="temperature">Temperature (°C)</Label>
-                  <Input
-                    id="temperature"
-                    type="number"
-                    step="0.1"
-                    value={formData.temperature_c ?? ""}
-                    onChange={(e) => setFormData({ ...formData, temperature_c: parseFloat(e.target.value) || null })}
-                  />
-                </div>
-              </div>
 
-              <div className="flex justify-end gap-2 pt-4">
-                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                  Cancel
-                </Button>
-                <Button type="submit">Add Log</Button>
-              </div>
-            </form>
-          </DialogContent>
-        </Dialog>
+                <div className="flex justify-end gap-2 pt-4">
+                  <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit">Add Log</Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
       </CardHeader>
       <CardContent>
         {loading ? (
