@@ -8,13 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Power, AlertTriangle, BarChart, ArrowLeft, Shield, Activity, LayoutDashboard } from "lucide-react";
+import { Power, AlertTriangle, BarChart, ArrowLeft, Shield, Activity, LayoutDashboard, Key } from "lucide-react";
 import { StatCounter } from "@/components/StatCounter";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { PlantManager } from "@/components/admin/PlantManager";
 import { ProductionManager } from "@/components/admin/ProductionManager";
 import { AlertManager } from "@/components/admin/AlertManager";
 import { ProductionChart } from "@/components/admin/ProductionChart";
+import { ApiKeyManager } from "@/components/admin/ApiKeyManager";
 import { plantService } from "@/services/plantService";
 import { productionService } from "@/services/productionService";
 import { alertService } from "@/services/alertService";
@@ -175,7 +176,7 @@ export default function AdminDashboard() {
           </div>
 
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="grid w-full grid-cols-6">
               <TabsTrigger value="overview" className="gap-2">
                 <LayoutDashboard className="w-4 h-4" />
                 Overview
@@ -195,6 +196,10 @@ export default function AdminDashboard() {
               <TabsTrigger value="analytics" className="gap-2">
                 <Activity className="w-4 h-4" />
                 Analytics
+              </TabsTrigger>
+              <TabsTrigger value="api" className="gap-2">
+                <Key className="w-4 h-4" />
+                API Keys
               </TabsTrigger>
             </TabsList>
 
@@ -248,6 +253,10 @@ export default function AdminDashboard() {
                       <AlertTriangle className="w-4 h-4 mr-2" />
                       Configure Alerts
                     </Button>
+                    <Button variant="outline" className="w-full justify-start" onClick={() => router.push("?tab=api")}>
+                      <Key className="w-4 h-4 mr-2" />
+                      Manage API Keys
+                    </Button>
                   </CardContent>
                 </Card>
               </div>
@@ -258,7 +267,7 @@ export default function AdminDashboard() {
                 </CardHeader>
                 <CardContent>
                   <p className="text-sm text-muted-foreground">
-                    System is operational. Use the tabs above to manage plants, production data, and alerts.
+                    System is operational. Use the tabs above to manage plants, production data, alerts, and API keys.
                   </p>
                 </CardContent>
               </Card>
@@ -278,6 +287,10 @@ export default function AdminDashboard() {
 
             <TabsContent value="analytics" className="mt-6">
               <ProductionChart />
+            </TabsContent>
+
+            <TabsContent value="api" className="mt-6">
+              <ApiKeyManager />
             </TabsContent>
           </Tabs>
         </div>

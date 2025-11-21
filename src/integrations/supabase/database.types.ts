@@ -138,6 +138,45 @@ export type Database = {
           },
         ]
       }
+      api_keys: {
+        Row: {
+          api_key: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          expires_at: string | null
+          id: string
+          is_active: boolean
+          key_name: string
+          last_used_at: string | null
+          usage_count: number
+        }
+        Insert: {
+          api_key: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          key_name: string
+          last_used_at?: string | null
+          usage_count?: number
+        }
+        Update: {
+          api_key?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          expires_at?: string | null
+          id?: string
+          is_active?: boolean
+          key_name?: string
+          last_used_at?: string | null
+          usage_count?: number
+        }
+        Relationships: []
+      }
       power_plants: {
         Row: {
           capacity_mw: number
@@ -271,7 +310,11 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      generate_api_key: { Args: never; Returns: string }
+      increment_api_key_usage: {
+        Args: { key_value: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
