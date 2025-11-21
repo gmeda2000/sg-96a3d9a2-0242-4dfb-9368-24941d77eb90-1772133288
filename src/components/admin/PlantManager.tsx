@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { plantService } from "@/services/plantService";
 import { Button } from "@/components/ui/button";
@@ -31,7 +30,7 @@ export function PlantManager() {
     type: "hydroelectric",
     status: "online",
     description: "",
-    commissioning_date: "",
+    commissioned_date: "",
   });
 
   useEffect(() => {
@@ -93,7 +92,7 @@ export function PlantManager() {
       type: plant.type,
       status: plant.status,
       description: plant.description || "",
-      commissioning_date: plant.commissioning_date || "",
+      commissioned_date: plant.commissioned_date || "",
     });
     setIsDialogOpen(true);
   };
@@ -127,7 +126,7 @@ export function PlantManager() {
       type: "hydroelectric",
       status: "online",
       description: "",
-      commissioning_date: "",
+      commissioned_date: "",
     });
   };
 
@@ -237,12 +236,12 @@ export function PlantManager() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="commissioning_date">Commissioning Date</Label>
+                  <Label htmlFor="commissioned_date">Commissioning Date</Label>
                   <Input
-                    id="commissioning_date"
+                    id="commissioned_date"
                     type="date"
-                    value={formData.commissioning_date}
-                    onChange={(e) => setFormData({ ...formData, commissioning_date: e.target.value })}
+                    value={formData.commissioned_date}
+                    onChange={(e) => setFormData({ ...formData, commissioned_date: e.target.value })}
                   />
                 </div>
               </div>

@@ -56,11 +56,8 @@ export const alertService = {
     const updates: AlertUpdate = {
       resolved: true,
       resolved_at: new Date().toISOString(),
+      notes: notes,
     };
-
-    if (notes) {
-      updates.notes = notes;
-    }
 
     const { data, error } = await supabase
       .from("alerts")

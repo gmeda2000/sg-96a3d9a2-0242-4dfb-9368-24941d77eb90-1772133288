@@ -23,6 +23,7 @@ export type Database = {
           is_active: boolean | null
           metric: string
           name: string
+          notification_email: string | null
           plant_id: string | null
           severity: string
           threshold_operator: string
@@ -36,6 +37,7 @@ export type Database = {
           is_active?: boolean | null
           metric: string
           name: string
+          notification_email?: string | null
           plant_id?: string | null
           severity?: string
           threshold_operator: string
@@ -49,6 +51,7 @@ export type Database = {
           is_active?: boolean | null
           metric?: string
           name?: string
+          notification_email?: string | null
           plant_id?: string | null
           severity?: string
           threshold_operator?: string
@@ -72,6 +75,7 @@ export type Database = {
           id: string
           message: string
           metric_value: number | null
+          notes: string | null
           plant_id: string
           resolved: boolean | null
           resolved_at: string | null
@@ -86,6 +90,7 @@ export type Database = {
           id?: string
           message: string
           metric_value?: number | null
+          notes?: string | null
           plant_id: string
           resolved?: boolean | null
           resolved_at?: string | null
@@ -100,6 +105,7 @@ export type Database = {
           id?: string
           message?: string
           metric_value?: number | null
+          notes?: string | null
           plant_id?: string
           resolved?: boolean | null
           resolved_at?: string | null
@@ -183,6 +189,7 @@ export type Database = {
       production_logs: {
         Row: {
           created_at: string | null
+          efficiency: number | null
           efficiency_percent: number | null
           energy_production_kwh: number | null
           id: string
@@ -190,11 +197,13 @@ export type Database = {
           plant_id: string
           power_output_mw: number
           reservoir_level_percent: number | null
+          temperature_c: number | null
           timestamp: string | null
           water_flow_m3s: number | null
         }
         Insert: {
           created_at?: string | null
+          efficiency?: number | null
           efficiency_percent?: number | null
           energy_production_kwh?: number | null
           id?: string
@@ -202,11 +211,13 @@ export type Database = {
           plant_id: string
           power_output_mw: number
           reservoir_level_percent?: number | null
+          temperature_c?: number | null
           timestamp?: string | null
           water_flow_m3s?: number | null
         }
         Update: {
           created_at?: string | null
+          efficiency?: number | null
           efficiency_percent?: number | null
           energy_production_kwh?: number | null
           id?: string
@@ -214,6 +225,7 @@ export type Database = {
           plant_id?: string
           power_output_mw?: number
           reservoir_level_percent?: number | null
+          temperature_c?: number | null
           timestamp?: string | null
           water_flow_m3s?: number | null
         }

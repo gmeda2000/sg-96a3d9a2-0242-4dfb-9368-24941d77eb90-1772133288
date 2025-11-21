@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { plantService } from "@/services/plantService";
 import { alertService } from "@/services/alertService";
@@ -6,14 +5,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AlertTriangle, PlusCircle, CheckCircle, Settings, Trash2, Edit } from "lucide-react";
+import { AlertTriangle, PlusCircle, CheckCircle, Trash2, Edit } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -33,11 +31,14 @@ export function AlertManager() {
 
   const [configFormData, setConfigFormData] = useState<Partial<AlertConfigurationInsert>>({
     plant_id: "",
-    alert_type: "low_output",
+    name: "Low Output",
+    metric: "power_output_mw",
+    threshold_operator: "less_than",
     threshold_value: 0,
-    comparison: "less_than",
-    enabled: true,
+    severity: "warning",
+    is_active: true,
     notification_email: "",
+    description: "",
   });
 
   useEffect(() => {
@@ -53,8 +54,8 @@ export function AlertManager() {
         alertService.getConfigurations(),
       ]);
       setPlants(plantsData);
-      setAlerts(alertsData);
-      setConfigurations(configsData);
+      setAlerts(alertsData as any);
+      setConfigurations(configsData as any);
     } catch (error) {
       console.error("Error loading alert data:", error);
       toast({
@@ -138,11 +139,14 @@ export function AlertManager() {
     setEditingConfig(config);
     setConfigFormData({
       plant_id: config.plant_id,
-      alert_type: config.alert_type,
+      name: config.name,
+      metric: config.metric,
+      threshold_operator: config.threshold_operator,
       threshold_value: config.threshold_value,
-      comparison: config.comparison,
-      enabled: config.enabled,
+      severity: config.severity,
+      is_active: config.is_active,
       notification_email: config.notification_email || "",
+      description: config.description || "",
     });
     setIsConfigDialogOpen(true);
   };
@@ -169,7 +173,7 @@ export function AlertManager() {
 
   const handleToggleConfig = async (id: string, enabled: boolean) => {
     try {
-      await alertService.toggleConfiguration(id, enabled);
+      await alertService.updateConfiguration(id, { is_active: enabled });
       toast({
         title: "Success",
         description: `Configuration ${enabled ? "enabled" : "disabled"} successfully`,
@@ -189,11 +193,14 @@ export function AlertManager() {
     setEditingConfig(null);
     setConfigFormData({
       plant_id: "",
-      alert_type: "low_output",
+      name: "Low Output",
+      metric: "power_output_mw",
+      threshold_operator: "less_than",
       threshold_value: 0,
-      comparison: "less_than",
-      enabled: true,
+      severity: "warning",
+      is_active: true,
       notification_email: "",
+      description: "",
     });
   };
 
@@ -210,7 +217,8 @@ export function AlertManager() {
     );
   };
 
-  const formatDateTime = (dateString: string) => {
+  const formatDateTime = (dateString: string | null) => {
+    if (!dateString) return "—";
     return new Date(dateString).toLocaleString("en-US", {
       year: "numeric",
       month: "short",
@@ -246,7 +254,7 @@ export function AlertManager() {
                   <TableRow>
                     <TableHead>Timestamp</TableHead>
                     <TableHead>Plant</TableHead>
-                    <TableHead>Type</TableHead>
+                    <TableHead>Title</TableHead>
                     <TableHead>Severity</TableHead>
                     <TableHead>Message</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -257,7 +265,7 @@ export function AlertManager() {
                     <TableRow key={alert.id}>
                       <TableCell>{formatDateTime(alert.timestamp)}</TableCell>
                       <TableCell>{(alert as any).power_plants?.name || "—"}</TableCell>
-                      <TableCell className="capitalize">{alert.alert_type.replace(/_/g, " ")}</TableCell>
+                      <TableCell>{alert.title}</TableCell>
                       <TableCell>{getSeverityBadge(alert.severity)}</TableCell>
                       <TableCell>{alert.message}</TableCell>
                       <TableCell className="text-right">
@@ -310,7 +318,7 @@ export function AlertManager() {
                       <div className="space-y-2">
                         <Label htmlFor="config_plant">Plant *</Label>
                         <Select
-                          value={configFormData.plant_id}
+                          value={configFormData.plant_id ?? undefined}
                           onValueChange={(value) => setConfigFormData({ ...configFormData, plant_id: value })}
                           required
                         >
@@ -327,31 +335,38 @@ export function AlertManager() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="alert_type">Alert Type *</Label>
+                        <Label htmlFor="name">Rule Name *</Label>
+                        <Input
+                          id="name"
+                          value={configFormData.name ?? ""}
+                          onChange={(e) => setConfigFormData({ ...configFormData, name: e.target.value })}
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                       <div className="space-y-2">
+                        <Label htmlFor="metric">Metric *</Label>
                         <Select
-                          value={configFormData.alert_type}
-                          onValueChange={(value) => setConfigFormData({ ...configFormData, alert_type: value as any })}
+                          value={configFormData.metric}
+                          onValueChange={(value) => setConfigFormData({ ...configFormData, metric: value as any })}
                         >
                           <SelectTrigger>
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="low_output">Low Output</SelectItem>
-                            <SelectItem value="high_output">High Output</SelectItem>
+                            <SelectItem value="power_output_mw">Power Output</SelectItem>
                             <SelectItem value="efficiency">Efficiency</SelectItem>
-                            <SelectItem value="temperature">Temperature</SelectItem>
-                            <SelectItem value="maintenance">Maintenance</SelectItem>
+                            <SelectItem value="temperature_c">Temperature</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="comparison">Comparison *</Label>
+                        <Label htmlFor="threshold_operator">Operator *</Label>
                         <Select
-                          value={configFormData.comparison}
-                          onValueChange={(value) => setConfigFormData({ ...configFormData, comparison: value as any })}
+                          value={configFormData.threshold_operator}
+                          onValueChange={(value) => setConfigFormData({ ...configFormData, threshold_operator: value as any })}
                         >
                           <SelectTrigger>
                             <SelectValue />
@@ -363,16 +378,35 @@ export function AlertManager() {
                           </SelectContent>
                         </Select>
                       </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="threshold">Threshold Value *</Label>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                       <div className="space-y-2">
+                        <Label htmlFor="threshold_value">Threshold Value *</Label>
                         <Input
-                          id="threshold"
+                          id="threshold_value"
                           type="number"
                           step="0.01"
-                          value={configFormData.threshold_value}
+                          value={configFormData.threshold_value ?? 0}
                           onChange={(e) => setConfigFormData({ ...configFormData, threshold_value: parseFloat(e.target.value) })}
                           required
                         />
+                      </div>
+                       <div className="space-y-2">
+                        <Label htmlFor="severity">Severity *</Label>
+                        <Select
+                          value={configFormData.severity}
+                          onValueChange={(value) => setConfigFormData({ ...configFormData, severity: value as any })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="info">Info</SelectItem>
+                            <SelectItem value="warning">Warning</SelectItem>
+                            <SelectItem value="critical">Critical</SelectItem>
+                          </SelectContent>
+                        </Select>
                       </div>
                     </div>
 
@@ -381,7 +415,7 @@ export function AlertManager() {
                       <Input
                         id="notification_email"
                         type="email"
-                        value={configFormData.notification_email}
+                        value={configFormData.notification_email ?? ""}
                         onChange={(e) => setConfigFormData({ ...configFormData, notification_email: e.target.value })}
                         placeholder="admin@example.com"
                       />
@@ -389,11 +423,11 @@ export function AlertManager() {
 
                     <div className="flex items-center space-x-2">
                       <Switch
-                        id="enabled"
-                        checked={configFormData.enabled}
-                        onCheckedChange={(checked) => setConfigFormData({ ...configFormData, enabled: checked })}
+                        id="is_active"
+                        checked={configFormData.is_active}
+                        onCheckedChange={(checked) => setConfigFormData({ ...configFormData, is_active: checked })}
                       />
-                      <Label htmlFor="enabled">Enable this configuration</Label>
+                      <Label htmlFor="is_active">Enable this configuration</Label>
                     </div>
 
                     <div className="flex justify-end gap-2 pt-4">
@@ -418,9 +452,8 @@ export function AlertManager() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Plant</TableHead>
-                    <TableHead>Alert Type</TableHead>
+                    <TableHead>Rule Name</TableHead>
                     <TableHead>Condition</TableHead>
-                    <TableHead>Email</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                   </TableRow>
@@ -429,14 +462,13 @@ export function AlertManager() {
                   {configurations.map((config) => (
                     <TableRow key={config.id}>
                       <TableCell>{(config as any).power_plants?.name || "—"}</TableCell>
-                      <TableCell className="capitalize">{config.alert_type.replace(/_/g, " ")}</TableCell>
+                      <TableCell>{config.name}</TableCell>
                       <TableCell>
-                        {config.comparison.replace(/_/g, " ")} {config.threshold_value}
+                        {`Metric ${config.metric} ${config.threshold_operator.replace(/_/g, " ")} ${config.threshold_value}`}
                       </TableCell>
-                      <TableCell>{config.notification_email || "—"}</TableCell>
                       <TableCell>
                         <Switch
-                          checked={config.enabled}
+                          checked={config.is_active}
                           onCheckedChange={(checked) => handleToggleConfig(config.id, checked)}
                         />
                       </TableCell>

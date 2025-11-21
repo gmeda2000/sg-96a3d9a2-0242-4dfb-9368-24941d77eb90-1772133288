@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { plantService } from "@/services/plantService";
 import { productionService } from "@/services/productionService";
@@ -60,7 +59,7 @@ export function ProductionManager() {
     try {
       setLoading(true);
       const data = await productionService.getRecent(50);
-      setLogs(data);
+      setLogs(data as any);
     } catch (error) {
       console.error("Error loading logs:", error);
       toast({
@@ -77,7 +76,7 @@ export function ProductionManager() {
     try {
       setLoading(true);
       const data = await productionService.getByPlantId(plantId, 50);
-      setLogs(data);
+      setLogs(data as any);
     } catch (error) {
       console.error("Error loading plant logs:", error);
       toast({
@@ -223,7 +222,7 @@ export function ProductionManager() {
                     id="efficiency"
                     type="number"
                     step="0.01"
-                    value={formData.efficiency}
+                    value={formData.efficiency ?? ""}
                     onChange={(e) => setFormData({ ...formData, efficiency: parseFloat(e.target.value) || null })}
                   />
                 </div>
@@ -236,7 +235,7 @@ export function ProductionManager() {
                     id="water_flow"
                     type="number"
                     step="0.01"
-                    value={formData.water_flow_m3s}
+                    value={formData.water_flow_m3s ?? ""}
                     onChange={(e) => setFormData({ ...formData, water_flow_m3s: parseFloat(e.target.value) || null })}
                   />
                 </div>
@@ -246,7 +245,7 @@ export function ProductionManager() {
                     id="temperature"
                     type="number"
                     step="0.1"
-                    value={formData.temperature_c}
+                    value={formData.temperature_c ?? ""}
                     onChange={(e) => setFormData({ ...formData, temperature_c: parseFloat(e.target.value) || null })}
                   />
                 </div>
