@@ -28,7 +28,7 @@ export function PlantManager() {
     location: "",
     capacity_mw: 0,
     type: "hydroelectric",
-    status: "online",
+    status: "operational",
     description: "",
     commissioned_date: "",
   });
@@ -124,7 +124,7 @@ export function PlantManager() {
       location: "",
       capacity_mw: 0,
       type: "hydroelectric",
-      status: "online",
+      status: "operational",
       description: "",
       commissioned_date: "",
     });
@@ -132,7 +132,7 @@ export function PlantManager() {
 
   const getStatusBadge = (status: string) => {
     const variants: Record<string, "default" | "secondary" | "destructive"> = {
-      online: "default",
+      operational: "default",
       offline: "destructive",
       maintenance: "secondary",
     };
@@ -229,7 +229,7 @@ export function PlantManager() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="online">Online</SelectItem>
+                      <SelectItem value="operational">Operational</SelectItem>
                       <SelectItem value="offline">Offline</SelectItem>
                       <SelectItem value="maintenance">Maintenance</SelectItem>
                     </SelectContent>

@@ -62,21 +62,14 @@ export const plantService = {
   },
 
   async getStats() {
-    const { data: plants, error } = await supabase
-      .from("power_plants")
-      .select("status, capacity_mw");
-
-    if (error) throw error;
-
-    const totalPlants = plants?.length || 0;
-    const onlinePlants = plants?.filter(p => p.status === "online").length || 0;
-    const totalCapacity = plants?.reduce((sum, p) => sum + (p.capacity_mw || 0), 0) || 0;
+    const plants = await this.getAll();
+    const onlinePlants = plants.filter(p => p.status === "operational").length;
+    const totalCapacity = plants.reduce((sum, p) => sum + p.capacity_mw, 0);
 
     return {
-      totalPlants,
+      totalPlants: plants.length,
       onlinePlants,
       totalCapacity,
-      offlinePlants: totalPlants - onlinePlants,
     };
   },
 };

@@ -49,7 +49,7 @@ export function ProductionManager() {
   const loadPlants = async () => {
     try {
       const data = await plantService.getAll();
-      setPlants(data.filter(p => p.status === "online"));
+      setPlants(data.filter(p => p.status === "operational"));
     } catch (error) {
       console.error("Error loading plants:", error);
     }
