@@ -1,11 +1,13 @@
 
 import { useState, useEffect } from "react";
 import { apiKeyService } from "@/services/apiKeyService";
+import { plantService } from "@/services/plantService";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -22,25 +24,29 @@ import {
   CheckCircle, 
   AlertTriangle,
   FileText,
-  Code,
-  TestTube
+  TestTube,
+  Power,
+  Lock
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { Database } from "@/integrations/supabase/types";
 
 type ApiKey = Database["public"]["Tables"]["api_keys"]["Row"];
+type PowerPlant = Database["public"]["Tables"]["power_plants"]["Row"];
 
 export function ApiKeyManager() {
-  const [keys, setKeys] = useState<ApiKey[]>([]);
+  const [keys, setKeys] = useState<any[]>([]);
+  const [plants, setPlants] = useState<PowerPlant[]>([]);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [newKey, setNewKey] = useState<ApiKey | null>(null);
+  const [newKey, setNewKey] = useState<any | null>(null);
   const [visibleKeys, setVisibleKeys] = useState<Set<string>>(new Set());
   const [testResponse, setTestResponse] = useState<any>(null);
   const [testLoading, setTestLoading] = useState(false);
   const { toast } = useToast();
 
   const [formData, setFormData] = useState({
+    plant_id: "",
     key_name: "",
     description: "",
     expires_at: "",
@@ -48,7 +54,7 @@ export function ApiKeyManager() {
 
   const [testData, setTestData] = useState({
     api_key: "",
-    plant_name: "Hydroelectric Plant 1",
+    api_password: "",
     power_output_mw: "12.5",
     water_flow_m3s: "2.3",
     efficiency: "85.5",
@@ -56,19 +62,23 @@ export function ApiKeyManager() {
   });
 
   useEffect(() => {
-    loadKeys();
+    loadData();
   }, []);
 
-  const loadKeys = async () => {
+  const loadData = async () => {
     try {
       setLoading(true);
-      const data = await apiKeyService.getAll();
-      setKeys(data);
+      const [keysData, plantsData] = await Promise.all([
+        apiKeyService.getAll(),
+        plantService.getAll(),
+      ]);
+      setKeys(keysData);
+      setPlants(plantsData);
     } catch (error) {
-      console.error("Error loading API keys:", error);
+      console.error("Error loading data:", error);
       toast({
         title: "Error",
-        description: "Failed to load API keys",
+        description: "Failed to load data",
         variant: "destructive",
       });
     } finally {
@@ -78,20 +88,30 @@ export function ApiKeyManager() {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!formData.plant_id) {
+      toast({
+        title: "Error",
+        description: "Please select a plant",
+        variant: "destructive",
+      });
+      return;
+    }
+
     try {
       const key = await apiKeyService.create(formData);
       setNewKey(key);
       toast({
         title: "Success",
-        description: "API key created successfully. Copy it now - it won't be shown again!",
+        description: "API key and password created successfully. Copy them now - they won't be shown again!",
       });
       resetForm();
-      loadKeys();
+      loadData();
     } catch (error) {
       console.error("Error creating API key:", error);
       toast({
         title: "Error",
-        description: "Failed to create API key",
+        description: error instanceof Error ? error.message : "Failed to create API key",
         variant: "destructive",
       });
     }
@@ -106,7 +126,7 @@ export function ApiKeyManager() {
         title: "Success",
         description: "API key revoked successfully",
       });
-      loadKeys();
+      loadData();
     } catch (error) {
       console.error("Error revoking API key:", error);
       toast({
@@ -124,12 +144,12 @@ export function ApiKeyManager() {
         title: "Success",
         description: "API key activated successfully",
       });
-      loadKeys();
+      loadData();
     } catch (error) {
       console.error("Error activating API key:", error);
       toast({
         title: "Error",
-        description: "Failed to activate API key",
+        description: error instanceof Error ? error.message : "Failed to activate API key",
         variant: "destructive",
       });
     }
@@ -144,7 +164,7 @@ export function ApiKeyManager() {
         title: "Success",
         description: "API key deleted successfully",
       });
-      loadKeys();
+      loadData();
     } catch (error) {
       console.error("Error deleting API key:", error);
       toast({
@@ -166,9 +186,9 @@ export function ApiKeyManager() {
         headers: {
           "Content-Type": "application/json",
           "X-API-Key": testData.api_key,
+          "X-API-Password": testData.api_password,
         },
         body: JSON.stringify({
-          plant_name: testData.plant_name,
           power_output_mw: parseFloat(testData.power_output_mw),
           water_flow_m3s: parseFloat(testData.water_flow_m3s),
           efficiency: parseFloat(testData.efficiency),
@@ -203,11 +223,11 @@ export function ApiKeyManager() {
     }
   };
 
-  const copyToClipboard = (text: string) => {
+  const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
     toast({
       title: "Copied",
-      description: "API key copied to clipboard",
+      description: `${label} copied to clipboard`,
     });
   };
 
@@ -225,6 +245,7 @@ export function ApiKeyManager() {
 
   const resetForm = () => {
     setFormData({
+      plant_id: "",
       key_name: "",
       description: "",
       expires_at: "",
@@ -251,6 +272,15 @@ export function ApiKeyManager() {
     return new Date(dateString) < new Date();
   };
 
+  const getPlantBadgeVariant = (status: string) => {
+    const variants: Record<string, "default" | "secondary" | "destructive"> = {
+      operational: "default",
+      offline: "destructive",
+      maintenance: "secondary",
+    };
+    return variants[status] || "secondary";
+  };
+
   return (
     <Tabs defaultValue="keys" className="w-full">
       <TabsList className="grid w-full grid-cols-3">
@@ -271,10 +301,15 @@ export function ApiKeyManager() {
       <TabsContent value="keys" className="space-y-4 mt-6">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-2">
-              <Key className="w-5 h-5" />
-              API Key Management
-            </CardTitle>
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Key className="w-5 h-5" />
+                API Key Management
+              </CardTitle>
+              <p className="text-sm text-muted-foreground mt-1">
+                Each plant can have only one active API key. Authentication requires both Key + Password.
+              </p>
+            </div>
             <Dialog open={isDialogOpen} onOpenChange={(open) => {
               setIsDialogOpen(open);
               if (!open) {
@@ -298,29 +333,61 @@ export function ApiKeyManager() {
                     <Alert>
                       <AlertTriangle className="w-4 h-4" />
                       <AlertDescription>
-                        <strong>Important:</strong> Copy this API key now. For security reasons, it won't be shown again!
+                        <strong>Critical:</strong> Copy both the API Key and Password now. For security reasons, they won't be shown again!
                       </AlertDescription>
                     </Alert>
                     
-                    <div className="space-y-2">
-                      <Label>Your New API Key</Label>
-                      <div className="flex gap-2">
-                        <Input
-                          value={newKey.api_key}
-                          readOnly
-                          className="font-mono text-sm"
-                        />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => copyToClipboard(newKey.api_key)}
-                        >
-                          <Copy className="w-4 h-4" />
-                        </Button>
+                    <div className="space-y-4 p-4 bg-muted/50 rounded-lg">
+                      <div className="space-y-2">
+                        <Label className="flex items-center gap-2">
+                          <Key className="w-4 h-4" />
+                          API Key
+                        </Label>
+                        <div className="flex gap-2">
+                          <Input
+                            value={newKey.api_key}
+                            readOnly
+                            className="font-mono text-sm"
+                          />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => copyToClipboard(newKey.api_key, "API Key")}
+                          >
+                            <Copy className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label className="flex items-center gap-2">
+                          <Lock className="w-4 h-4" />
+                          API Password
+                        </Label>
+                        <div className="flex gap-2">
+                          <Input
+                            value={newKey.plain_password}
+                            readOnly
+                            className="font-mono text-sm"
+                          />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => copyToClipboard(newKey.plain_password, "API Password")}
+                          >
+                            <Copy className="w-4 h-4" />
+                          </Button>
+                        </div>
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4 pt-4 border-t">
+                      <div>
+                        <p className="text-sm font-medium">Plant</p>
+                        <p className="text-sm text-muted-foreground">
+                          {newKey.power_plants?.name || "—"}
+                        </p>
+                      </div>
                       <div>
                         <p className="text-sm font-medium">Name</p>
                         <p className="text-sm text-muted-foreground">{newKey.key_name}</p>
@@ -335,16 +402,66 @@ export function ApiKeyManager() {
                       className="w-full"
                       onClick={() => setIsDialogOpen(false)}
                     >
-                      Done
+                      Done - I've Saved Both Credentials
                     </Button>
                   </div>
                 ) : (
                   <form onSubmit={handleCreate} className="space-y-4">
+                    <Alert>
+                      <Lock className="w-4 h-4" />
+                      <AlertDescription>
+                        A secure API Key and Password will be automatically generated. Both are required for authentication.
+                      </AlertDescription>
+                    </Alert>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="plant_id">Plant *</Label>
+                      <Select
+                        value={formData.plant_id}
+                        onValueChange={(value) => {
+                          const selectedPlant = plants.find(p => p.id === value);
+                          setFormData({ 
+                            ...formData, 
+                            plant_id: value,
+                            key_name: selectedPlant ? `${selectedPlant.name} API Key` : ""
+                          });
+                        }}
+                        required
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select a plant" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {plants.map((plant) => {
+                            const hasActiveKey = keys.some(
+                              k => k.plant_id === plant.id && k.is_active
+                            );
+                            return (
+                              <SelectItem 
+                                key={plant.id} 
+                                value={plant.id}
+                                disabled={hasActiveKey}
+                              >
+                                <div className="flex items-center gap-2">
+                                  <span>{plant.name}</span>
+                                  {hasActiveKey && (
+                                    <Badge variant="secondary" className="text-xs">
+                                      Has Key
+                                    </Badge>
+                                  )}
+                                </div>
+                              </SelectItem>
+                            );
+                          })}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
                     <div className="space-y-2">
                       <Label htmlFor="key_name">Key Name *</Label>
                       <Input
                         id="key_name"
-                        placeholder="e.g., Production Server, External System"
+                        placeholder="e.g., Plant 1 Production Key"
                         value={formData.key_name}
                         onChange={(e) => setFormData({ ...formData, key_name: e.target.value })}
                         required
@@ -370,16 +487,13 @@ export function ApiKeyManager() {
                         value={formData.expires_at}
                         onChange={(e) => setFormData({ ...formData, expires_at: e.target.value })}
                       />
-                      <p className="text-sm text-muted-foreground">
-                        Leave empty for no expiration
-                      </p>
                     </div>
 
                     <div className="flex justify-end gap-2 pt-4">
                       <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                         Cancel
                       </Button>
-                      <Button type="submit">Generate Key</Button>
+                      <Button type="submit">Generate Credentials</Button>
                     </div>
                   </form>
                 )}
@@ -398,8 +512,10 @@ export function ApiKeyManager() {
                 <Table>
                   <TableHeader>
                     <TableRow>
+                      <TableHead>Plant</TableHead>
                       <TableHead>Name</TableHead>
                       <TableHead>API Key</TableHead>
+                      <TableHead>Password</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead>Usage</TableHead>
                       <TableHead>Created</TableHead>
@@ -410,6 +526,21 @@ export function ApiKeyManager() {
                   <TableBody>
                     {keys.map((key) => (
                       <TableRow key={key.id}>
+                        <TableCell>
+                          <div className="flex flex-col gap-1">
+                            <span className="font-medium">
+                              {key.power_plants?.name || "—"}
+                            </span>
+                            {key.power_plants && (
+                              <Badge 
+                                variant={getPlantBadgeVariant(key.power_plants.status)}
+                                className="w-fit text-xs"
+                              >
+                                {key.power_plants.type}
+                              </Badge>
+                            )}
+                          </div>
+                        </TableCell>
                         <TableCell className="font-medium">
                           {key.key_name}
                           {key.description && (
@@ -435,11 +566,17 @@ export function ApiKeyManager() {
                             <Button
                               variant="ghost"
                               size="sm"
-                              onClick={() => copyToClipboard(key.api_key)}
+                              onClick={() => copyToClipboard(key.api_key, "API Key")}
                             >
                               <Copy className="w-4 h-4" />
                             </Button>
                           </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="gap-1">
+                            <Lock className="w-3 h-3" />
+                            Protected
+                          </Badge>
                         </TableCell>
                         <TableCell>
                           {isExpired(key.expires_at) ? (
@@ -517,14 +654,22 @@ export function ApiKeyManager() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6 prose prose-sm max-w-none">
+            <Alert>
+              <Lock className="w-4 h-4" />
+              <AlertDescription>
+                <strong>Two-Factor Authentication:</strong> Each API call requires both an API Key AND an API Password for security.
+              </AlertDescription>
+            </Alert>
+
             <div>
-              <h3 className="text-lg font-semibold mb-2">Quick Start</h3>
-              <ol className="list-decimal list-inside space-y-2 text-sm">
-                <li>Generate an API key in the "API Keys" tab</li>
-                <li>Copy the generated API key (it won't be shown again!)</li>
-                <li>Use the API key in your requests via the X-API-Key header</li>
-                <li>Send production data to the endpoint</li>
-              </ol>
+              <h3 className="text-lg font-semibold mb-2">Authentication</h3>
+              <p className="text-sm text-muted-foreground mb-3">
+                All requests require two authentication headers:
+              </p>
+              <div className="bg-muted p-4 rounded-lg space-y-2">
+                <code className="text-sm block">X-API-Key: your-api-key</code>
+                <code className="text-sm block">X-API-Password: your-api-password</code>
+              </div>
             </div>
 
             <div>
@@ -537,22 +682,14 @@ export function ApiKeyManager() {
             </div>
 
             <div>
-              <h3 className="text-lg font-semibold mb-2">Authentication</h3>
-              <p className="text-sm text-muted-foreground mb-2">Include your API key in the request header:</p>
-              <div className="bg-muted p-4 rounded-lg">
-                <code className="text-sm">X-API-Key: your-api-key-here</code>
-              </div>
-            </div>
-
-            <div>
               <h3 className="text-lg font-semibold mb-2">Example Request (cURL)</h3>
               <div className="bg-muted p-4 rounded-lg overflow-x-auto">
                 <pre className="text-sm">
 {`curl -X POST ${window.location.origin}/api/production-data \\
   -H "Content-Type: application/json" \\
-  -H "X-API-Key: your-api-key" \\
+  -H "X-API-Key: sk_your_api_key_here" \\
+  -H "X-API-Password: your_api_password_here" \\
   -d '{
-    "plant_name": "Hydroelectric Plant 1",
     "power_output_mw": 12.5,
     "water_flow_m3s": 2.3,
     "efficiency": 85.5,
@@ -563,37 +700,33 @@ export function ApiKeyManager() {
             </div>
 
             <div>
-              <h3 className="text-lg font-semibold mb-2">Request Body Fields</h3>
-              <div className="space-y-3">
-                <div>
-                  <code className="text-sm font-semibold">plant_name</code> <span className="text-sm text-muted-foreground">(optional)</span>
-                  <p className="text-sm text-muted-foreground mt-1">Name of the power plant. If not provided, data will be saved to the first operational plant.</p>
-                </div>
-                <div>
-                  <code className="text-sm font-semibold">power_output_mw</code> <span className="text-sm text-destructive">(required)</span>
-                  <p className="text-sm text-muted-foreground mt-1">Power output in megawatts (MW). Example: 12.5</p>
-                </div>
-                <div>
-                  <code className="text-sm font-semibold">water_flow_m3s</code> <span className="text-sm text-muted-foreground">(optional)</span>
-                  <p className="text-sm text-muted-foreground mt-1">Water flow in cubic meters per second (m³/s). Example: 2.3</p>
-                </div>
-                <div>
-                  <code className="text-sm font-semibold">efficiency</code> <span className="text-sm text-muted-foreground">(optional)</span>
-                  <p className="text-sm text-muted-foreground mt-1">Efficiency percentage (0-100). Example: 85.5</p>
-                </div>
-                <div>
-                  <code className="text-sm font-semibold">temperature_c</code> <span className="text-sm text-muted-foreground">(optional)</span>
-                  <p className="text-sm text-muted-foreground mt-1">Temperature in Celsius. Example: 18.2</p>
-                </div>
-                <div>
-                  <code className="text-sm font-semibold">timestamp</code> <span className="text-sm text-muted-foreground">(optional)</span>
-                  <p className="text-sm text-muted-foreground mt-1">ISO 8601 timestamp. Defaults to current time if not provided.</p>
-                </div>
+              <h3 className="text-lg font-semibold mb-2">Python Example</h3>
+              <div className="bg-muted p-4 rounded-lg overflow-x-auto">
+                <pre className="text-sm">
+{`import requests
+
+response = requests.post(
+    "${window.location.origin}/api/production-data",
+    headers={
+        "Content-Type": "application/json",
+        "X-API-Key": "sk_your_api_key",
+        "X-API-Password": "your_api_password"
+    },
+    json={
+        "power_output_mw": 12.5,
+        "water_flow_m3s": 2.3,
+        "efficiency": 85.5,
+        "temperature_c": 18.2
+    }
+)
+
+print(response.json())`}
+                </pre>
               </div>
             </div>
 
             <div>
-              <h3 className="text-lg font-semibold mb-2">Response Examples</h3>
+              <h3 className="text-lg font-semibold mb-2">Response Format</h3>
               <div className="space-y-3">
                 <div>
                   <p className="text-sm font-semibold mb-2">Success (200)</p>
@@ -603,8 +736,8 @@ export function ApiKeyManager() {
   "success": true,
   "message": "Production data saved successfully",
   "data": {
-    "log_id": "uuid-here",
-    "plant_id": "uuid-here",
+    "log_id": "uuid",
+    "plant_id": "uuid",
     "timestamp": "2025-11-21T10:30:00Z"
   }
 }`}
@@ -612,12 +745,12 @@ export function ApiKeyManager() {
                   </div>
                 </div>
                 <div>
-                  <p className="text-sm font-semibold mb-2">Error (400/401/404)</p>
+                  <p className="text-sm font-semibold mb-2">Error (401)</p>
                   <div className="bg-muted p-4 rounded-lg">
                     <pre className="text-sm">
 {`{
   "success": false,
-  "error": "Error message here"
+  "error": "Invalid API credentials"
 }`}
                     </pre>
                   </div>
@@ -628,18 +761,16 @@ export function ApiKeyManager() {
             <Alert>
               <AlertTriangle className="w-4 h-4" />
               <AlertDescription className="text-sm">
-                <strong>Security:</strong> Keep your API keys secure. Never share them publicly or commit them to version control. 
-                Rotate keys regularly and revoke unused keys immediately.
+                <strong>Security Best Practices:</strong>
+                <ul className="list-disc list-inside mt-2 space-y-1">
+                  <li>Never share or commit API credentials to version control</li>
+                  <li>Store credentials securely in environment variables</li>
+                  <li>Rotate credentials regularly</li>
+                  <li>Use HTTPS only in production</li>
+                  <li>Monitor API usage for suspicious activity</li>
+                </ul>
               </AlertDescription>
             </Alert>
-
-            <div>
-              <h3 className="text-lg font-semibold mb-2">Full Documentation</h3>
-              <p className="text-sm text-muted-foreground">
-                For complete API documentation including batch uploads, Python/JavaScript examples, 
-                and advanced features, see <code>API_DOCUMENTATION.md</code> in the project root.
-              </p>
-            </div>
           </CardContent>
         </Card>
       </TabsContent>
@@ -654,27 +785,45 @@ export function ApiKeyManager() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleTestApi} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="test_api_key">API Key *</Label>
-                <Input
-                  id="test_api_key"
-                  type="password"
-                  placeholder="sk_..."
-                  value={testData.api_key}
-                  onChange={(e) => setTestData({ ...testData, api_key: e.target.value })}
-                  required
-                />
-              </div>
+              <Alert>
+                <Lock className="w-4 h-4" />
+                <AlertDescription>
+                  Both API Key and Password are required for authentication
+                </AlertDescription>
+              </Alert>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="test_plant_name">Plant Name</Label>
+                  <Label htmlFor="test_api_key" className="flex items-center gap-2">
+                    <Key className="w-4 h-4" />
+                    API Key *
+                  </Label>
                   <Input
-                    id="test_plant_name"
-                    value={testData.plant_name}
-                    onChange={(e) => setTestData({ ...testData, plant_name: e.target.value })}
+                    id="test_api_key"
+                    type="password"
+                    placeholder="sk_..."
+                    value={testData.api_key}
+                    onChange={(e) => setTestData({ ...testData, api_key: e.target.value })}
+                    required
                   />
                 </div>
+                <div className="space-y-2">
+                  <Label htmlFor="test_api_password" className="flex items-center gap-2">
+                    <Lock className="w-4 h-4" />
+                    API Password *
+                  </Label>
+                  <Input
+                    id="test_api_password"
+                    type="password"
+                    placeholder="Password"
+                    value={testData.api_password}
+                    onChange={(e) => setTestData({ ...testData, api_password: e.target.value })}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="test_power">Power Output (MW) *</Label>
                   <Input
@@ -686,9 +835,6 @@ export function ApiKeyManager() {
                     required
                   />
                 </div>
-              </div>
-
-              <div className="grid grid-cols-3 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="test_flow">Water Flow (m³/s)</Label>
                   <Input
@@ -699,6 +845,9 @@ export function ApiKeyManager() {
                     onChange={(e) => setTestData({ ...testData, water_flow_m3s: e.target.value })}
                   />
                 </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="test_efficiency">Efficiency (%)</Label>
                   <Input

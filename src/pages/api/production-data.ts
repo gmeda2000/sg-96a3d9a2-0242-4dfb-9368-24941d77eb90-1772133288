@@ -1,10 +1,8 @@
+
 import type { NextApiRequest, NextApiResponse } from "next";
 import { createClient } from "@supabase/supabase-js";
 
 type ProductionDataRequest = {
-  api_key: string;
-  plant_id?: string;
-  plant_name?: string;
   power_output_mw: number;
   water_flow_m3s?: number;
   efficiency?: number;
@@ -19,22 +17,30 @@ type ApiResponse = {
   error?: string;
 };
 
+/**
+ * Simple SHA-256 hash function matching the client-side implementation
+ */
+async function hashPassword(password: string): Promise<string> {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(password);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<ApiResponse>
 ) {
-  // Set CORS headers
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-API-Key");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-API-Key, X-API-Password");
 
-  // Handle preflight
   if (req.method === "OPTIONS") {
     res.status(200).end();
     return;
   }
 
-  // Only allow POST
   if (req.method !== "POST") {
     res.status(405).json({
       success: false,
@@ -44,7 +50,6 @@ export default async function handler(
   }
 
   try {
-    // Initialize Supabase client with service role key for admin operations
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
@@ -54,30 +59,73 @@ export default async function handler(
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Get API key from header or body
-    const apiKey = req.headers["x-api-key"] || req.body.api_key;
+    // Get API credentials from headers
+    const apiKey = req.headers["x-api-key"] as string;
+    const apiPassword = req.headers["x-api-password"] as string;
 
-    if (!apiKey) {
+    if (!apiKey || !apiPassword) {
       res.status(401).json({
         success: false,
-        error: "API key required. Provide in X-API-Key header or api_key field.",
+        error: "API Key and Password required in X-API-Key and X-API-Password headers",
       });
       return;
     }
 
-    // Validate API key (you can store valid keys in Supabase or environment variables)
-    const validApiKey = process.env.PRODUCTION_API_KEY || "your-secret-api-key";
-    
-    if (apiKey !== validApiKey) {
+    // Validate API key exists and get plant association
+    const { data: keyData, error: keyError } = await supabase
+      .from("api_keys")
+      .select("id, plant_id, api_password, is_active, expires_at, usage_count")
+      .eq("api_key", apiKey)
+      .single();
+
+    if (keyError || !keyData) {
       console.log("[Production API] Invalid API key attempt");
       res.status(401).json({
         success: false,
-        error: "Invalid API key",
+        error: "Invalid API credentials",
       });
       return;
     }
 
-    // Parse and validate request body
+    // Check if key is active
+    if (!keyData.is_active) {
+      res.status(401).json({
+        success: false,
+        error: "API key has been revoked",
+      });
+      return;
+    }
+
+    // Check if key is expired
+    if (keyData.expires_at && new Date(keyData.expires_at) < new Date()) {
+      res.status(401).json({
+        success: false,
+        error: "API key has expired",
+      });
+      return;
+    }
+
+    // Verify password
+    const hashedPassword = await hashPassword(apiPassword);
+    if (keyData.api_password !== hashedPassword) {
+      console.log("[Production API] Invalid password attempt for key:", apiKey.substring(0, 10));
+      res.status(401).json({
+        success: false,
+        error: "Invalid API credentials",
+      });
+      return;
+    }
+
+    // Check if plant_id exists
+    if (!keyData.plant_id) {
+      res.status(400).json({
+        success: false,
+        error: "API key is not associated with a plant",
+      });
+      return;
+    }
+
+    // Parse request data
     const data: ProductionDataRequest = req.body;
 
     // Validate required fields
@@ -89,50 +137,9 @@ export default async function handler(
       return;
     }
 
-    // Find or validate plant
-    let plantId = data.plant_id;
-
-    if (!plantId && data.plant_name) {
-      // Try to find plant by name
-      const { data: plant, error: plantError } = await supabase
-        .from("power_plants")
-        .select("id")
-        .eq("name", data.plant_name)
-        .single();
-
-      if (plantError || !plant) {
-        res.status(404).json({
-          success: false,
-          error: `Plant not found: ${data.plant_name}`,
-        });
-        return;
-      }
-
-      plantId = plant.id;
-    }
-
-    if (!plantId) {
-      // Get first operational plant as fallback
-      const { data: plants, error: plantsError } = await supabase
-        .from("power_plants")
-        .select("id")
-        .eq("status", "operational")
-        .limit(1);
-
-      if (plantsError || !plants || plants.length === 0) {
-        res.status(404).json({
-          success: false,
-          error: "No operational plants found. Please specify plant_id or plant_name.",
-        });
-        return;
-      }
-
-      plantId = plants[0].id;
-    }
-
     // Prepare production log data
     const logData = {
-      plant_id: plantId,
+      plant_id: keyData.plant_id,
       power_output_mw: parseFloat(data.power_output_mw.toString()),
       water_flow_m3s: data.water_flow_m3s ? parseFloat(data.water_flow_m3s.toString()) : null,
       efficiency: data.efficiency ? parseFloat(data.efficiency.toString()) : null,
@@ -151,19 +158,24 @@ export default async function handler(
       throw new Error(`Database error: ${insertError.message}`);
     }
 
-    console.log("[Production API] Successfully saved production data:", {
-      plant_id: plantId,
+    // Increment API key usage count
+    await supabase
+      .from("api_keys")
+      .update({ usage_count: (keyData.usage_count || 0) + 1 })
+      .eq("id", keyData.id);
+
+    console.log("[Production API] Successfully saved:", {
+      plant_id: keyData.plant_id,
       power_output: logData.power_output_mw,
       timestamp: logData.timestamp,
     });
 
-    // Return success response
     res.status(200).json({
       success: true,
       message: "Production data saved successfully",
       data: {
         log_id: insertedLog.id,
-        plant_id: plantId,
+        plant_id: keyData.plant_id,
         timestamp: logData.timestamp,
       },
     });

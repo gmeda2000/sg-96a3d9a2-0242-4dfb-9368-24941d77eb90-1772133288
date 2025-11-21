@@ -141,6 +141,7 @@ export type Database = {
       api_keys: {
         Row: {
           api_key: string
+          api_password: string | null
           created_at: string
           created_by: string | null
           description: string | null
@@ -149,10 +150,12 @@ export type Database = {
           is_active: boolean
           key_name: string
           last_used_at: string | null
+          plant_id: string | null
           usage_count: number
         }
         Insert: {
           api_key: string
+          api_password?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -161,10 +164,12 @@ export type Database = {
           is_active?: boolean
           key_name: string
           last_used_at?: string | null
+          plant_id?: string | null
           usage_count?: number
         }
         Update: {
           api_key?: string
+          api_password?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -173,9 +178,18 @@ export type Database = {
           is_active?: boolean
           key_name?: string
           last_used_at?: string | null
+          plant_id?: string | null
           usage_count?: number
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "api_keys_plant_id_fkey"
+            columns: ["plant_id"]
+            isOneToOne: false
+            referencedRelation: "power_plants"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       power_plants: {
         Row: {

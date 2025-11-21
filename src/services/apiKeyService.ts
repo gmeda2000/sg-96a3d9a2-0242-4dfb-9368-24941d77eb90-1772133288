@@ -20,16 +20,48 @@ export const apiKeyService = {
   },
 
   /**
-   * Get all API keys
+   * Generate a secure API password
+   */
+  generateApiPassword(): string {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789!@#$%^&*";
+    const randomBytes = new Uint8Array(24);
+    crypto.getRandomValues(randomBytes);
+    return Array.from(randomBytes)
+      .map(byte => chars[byte % chars.length])
+      .join("");
+  },
+
+  /**
+   * Simple hash function for password (browser-compatible)
+   * In production, use bcrypt or similar on the server side
+   */
+  async hashPassword(password: string): Promise<string> {
+    const encoder = new TextEncoder();
+    const data = encoder.encode(password);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+    return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+  },
+
+  /**
+   * Get all API keys with plant information
    */
   async getAll() {
     const { data, error } = await supabase
       .from("api_keys")
-      .select("*")
+      .select(`
+        *,
+        power_plants (
+          id,
+          name,
+          type,
+          status
+        )
+      `)
       .order("created_at", { ascending: false });
 
     if (error) throw error;
-    return data as ApiKey[];
+    return data as any[];
   },
 
   /**
@@ -38,12 +70,46 @@ export const apiKeyService = {
   async getActive() {
     const { data, error } = await supabase
       .from("api_keys")
-      .select("*")
+      .select(`
+        *,
+        power_plants (
+          id,
+          name,
+          type,
+          status
+        )
+      `)
       .eq("is_active", true)
       .order("created_at", { ascending: false });
 
     if (error) throw error;
-    return data as ApiKey[];
+    return data as any[];
+  },
+
+  /**
+   * Get API key by plant ID
+   */
+  async getByPlantId(plantId: string) {
+    const { data, error } = await supabase
+      .from("api_keys")
+      .select(`
+        *,
+        power_plants (
+          id,
+          name,
+          type,
+          status
+        )
+      `)
+      .eq("plant_id", plantId)
+      .eq("is_active", true)
+      .single();
+
+    if (error) {
+      if (error.code === "PGRST116") return null;
+      throw error;
+    }
+    return data as any;
   },
 
   /**
@@ -52,29 +118,49 @@ export const apiKeyService = {
   async getById(id: string) {
     const { data, error } = await supabase
       .from("api_keys")
-      .select("*")
+      .select(`
+        *,
+        power_plants (
+          id,
+          name,
+          type,
+          status
+        )
+      `)
       .eq("id", id)
       .single();
 
     if (error) throw error;
-    return data as ApiKey;
+    return data as any;
   },
 
   /**
-   * Create new API key
+   * Create new API key for a specific plant with password
+   * Only one active API key per plant is allowed
    */
   async create(keyData: {
+    plant_id: string;
     key_name: string;
     description?: string;
     expires_at?: string;
   }) {
     const { data: { user } } = await supabase.auth.getUser();
     
+    // Check if plant already has an active API key
+    const existingKey = await this.getByPlantId(keyData.plant_id);
+    if (existingKey) {
+      throw new Error("This plant already has an active API key. Revoke it first or create a new one (which will replace it).");
+    }
+
     const apiKey = this.generateApiKey();
+    const apiPassword = this.generateApiPassword();
+    const hashedPassword = await this.hashPassword(apiPassword);
     
     const insertData: ApiKeyInsert = {
+      plant_id: keyData.plant_id,
       key_name: keyData.key_name,
       api_key: apiKey,
+      api_password: hashedPassword,
       description: keyData.description || null,
       expires_at: keyData.expires_at || null,
       created_by: user?.id || null,
@@ -85,11 +171,24 @@ export const apiKeyService = {
     const { data, error } = await supabase
       .from("api_keys")
       .insert(insertData)
-      .select()
+      .select(`
+        *,
+        power_plants (
+          id,
+          name,
+          type,
+          status
+        )
+      `)
       .single();
 
     if (error) throw error;
-    return data as ApiKey;
+    
+    // Return data with plain password (only time it's visible)
+    return {
+      ...data,
+      plain_password: apiPassword,
+    };
   },
 
   /**
@@ -100,11 +199,19 @@ export const apiKeyService = {
       .from("api_keys")
       .update(updates)
       .eq("id", id)
-      .select()
+      .select(`
+        *,
+        power_plants (
+          id,
+          name,
+          type,
+          status
+        )
+      `)
       .single();
 
     if (error) throw error;
-    return data as ApiKey;
+    return data as any;
   },
 
   /**
@@ -115,9 +222,20 @@ export const apiKeyService = {
   },
 
   /**
-   * Reactivate API key
+   * Reactivate API key (only if no other active key for the plant)
    */
   async activate(id: string) {
+    const key = await this.getById(id);
+    if (!key.plant_id) {
+      throw new Error("Cannot activate key without associated plant");
+    }
+
+    // Check if plant already has an active key
+    const existingKey = await this.getByPlantId(key.plant_id);
+    if (existingKey && existingKey.id !== id) {
+      throw new Error("This plant already has an active API key. Revoke it first.");
+    }
+
     return this.update(id, { is_active: true });
   },
 
@@ -135,12 +253,20 @@ export const apiKeyService = {
   },
 
   /**
-   * Validate API key (returns null if invalid)
+   * Validate API key and password combination
    */
-  async validate(apiKey: string) {
+  async validate(apiKey: string, apiPassword: string) {
     const { data, error } = await supabase
       .from("api_keys")
-      .select("*")
+      .select(`
+        *,
+        power_plants (
+          id,
+          name,
+          type,
+          status
+        )
+      `)
       .eq("api_key", apiKey)
       .eq("is_active", true)
       .single();
@@ -152,7 +278,13 @@ export const apiKeyService = {
       return null;
     }
 
-    return data as ApiKey;
+    // Verify password
+    const hashedPassword = await this.hashPassword(apiPassword);
+    if (data.api_password !== hashedPassword) {
+      return null;
+    }
+
+    return data as any;
   },
 
   /**
