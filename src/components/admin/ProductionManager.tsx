@@ -19,7 +19,7 @@ type ProductionLogInsert = Database["public"]["Tables"]["production_logs"]["Inse
 export function ProductionManager() {
   const [plants, setPlants] = useState<PowerPlant[]>([]);
   const [logs, setLogs] = useState<ProductionLog[]>([]);
-  const [selectedPlant, setSelectedPlant] = useState<string>("");
+  const [selectedPlant, setSelectedPlant] = useState<string>("all");
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const { toast } = useToast();
@@ -39,7 +39,7 @@ export function ProductionManager() {
   }, []);
 
   useEffect(() => {
-    if (selectedPlant) {
+    if (selectedPlant && selectedPlant !== "all") {
       loadPlantLogs(selectedPlant);
     } else {
       loadRecentLogs();
@@ -148,7 +148,7 @@ export function ProductionManager() {
               <SelectValue placeholder="All Plants" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All Plants</SelectItem>
+              <SelectItem value="all">All Plants</SelectItem>
               {plants.map((plant) => (
                 <SelectItem key={plant.id} value={plant.id}>
                   {plant.name}
