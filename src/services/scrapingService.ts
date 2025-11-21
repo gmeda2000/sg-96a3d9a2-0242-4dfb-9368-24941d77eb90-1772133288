@@ -1,4 +1,3 @@
-
 import type { Database } from "@/integrations/supabase/types";
 
 type ProductionLogInsert = Database["public"]["Tables"]["production_logs"]["Insert"];
@@ -9,7 +8,7 @@ export const scrapingService = {
    */
   async scrapeWaterFlow(): Promise<{ waterFlow: number; timestamp: string } | null> {
     try {
-      const response = await fetch("/api/scrape-weincloud");
+      const response = await fetch("/api/weincloud-scraper");
       
       if (!response.ok) {
         throw new Error(`Scraping failed: ${response.statusText}`);
@@ -33,8 +32,8 @@ export const scrapingService = {
   ): Promise<ProductionLogInsert> {
     return {
       plant_id: plantId,
-      power_output_mw: 0, // Will be calculated or set based on water flow
-      water_flow_m3s: waterFlow / 1000, // Convert l/s to m³/s
+      power_output_mw: 0,
+      water_flow_m3s: waterFlow / 1000,
       timestamp: timestamp || new Date().toISOString(),
       efficiency: null,
       temperature_c: null,
@@ -53,6 +52,6 @@ export const scrapingService = {
     // Power (kW) = 9.81 × Q (m³/s) × H (m) × η
     const flowM3s = waterFlowLs / 1000;
     const powerKw = 9.81 * flowM3s * headMeters * efficiency;
-    return powerKw / 1000; // Convert to MW
+    return powerKw / 1000;
   },
 };
