@@ -27,7 +27,7 @@ export function PlantManager() {
     name: "",
     location: "",
     capacity_mw: 0,
-    type: "hydroelectric",
+    type: "hydro",
     status: "operational",
     description: "",
     commissioned_date: "",
@@ -123,7 +123,7 @@ export function PlantManager() {
       name: "",
       location: "",
       capacity_mw: 0,
-      type: "hydroelectric",
+      type: "hydro",
       status: "operational",
       description: "",
       commissioned_date: "",
@@ -209,10 +209,10 @@ export function PlantManager() {
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="hydroelectric">Hydroelectric</SelectItem>
+                      <SelectItem value="hydro">Hydroelectric</SelectItem>
                       <SelectItem value="solar">Solar</SelectItem>
                       <SelectItem value="wind">Wind</SelectItem>
-                      <SelectItem value="thermal">Thermal</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
