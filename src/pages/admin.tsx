@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
@@ -34,6 +33,14 @@ export default function AdminDashboard() {
     averageEfficiency: 0,
   });
   const [loadingStats, setLoadingStats] = useState(true);
+
+  // Get active tab from URL or default to overview
+  const activeTab = (router.query.tab as string) || "overview";
+
+  // Function to change tabs and update URL
+  const setActiveTab = (tab: string) => {
+    router.push(`/admin?tab=${tab}`, undefined, { shallow: true });
+  };
 
   useEffect(() => {
     if (!loading && !user) {
@@ -175,7 +182,7 @@ export default function AdminDashboard() {
             </Card>
           </div>
 
-          <Tabs defaultValue="overview" className="w-full">
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-6">
               <TabsTrigger value="overview" className="gap-2">
                 <LayoutDashboard className="w-4 h-4" />
@@ -241,19 +248,19 @@ export default function AdminDashboard() {
                     <CardTitle>Quick Actions</CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-2">
-                    <Button variant="outline" className="w-full justify-start" onClick={() => router.push("?tab=plants")}>
+                    <Button variant="outline" className="w-full justify-start" onClick={() => setActiveTab("plants")}>
                       <Power className="w-4 h-4 mr-2" />
                       Manage Power Plants
                     </Button>
-                    <Button variant="outline" className="w-full justify-start" onClick={() => router.push("?tab=production")}>
+                    <Button variant="outline" className="w-full justify-start" onClick={() => setActiveTab("production")}>
                       <BarChart className="w-4 h-4 mr-2" />
                       View Production Data
                     </Button>
-                    <Button variant="outline" className="w-full justify-start" onClick={() => router.push("?tab=alerts")}>
+                    <Button variant="outline" className="w-full justify-start" onClick={() => setActiveTab("alerts")}>
                       <AlertTriangle className="w-4 h-4 mr-2" />
                       Configure Alerts
                     </Button>
-                    <Button variant="outline" className="w-full justify-start" onClick={() => router.push("?tab=api")}>
+                    <Button variant="outline" className="w-full justify-start" onClick={() => setActiveTab("api")}>
                       <Key className="w-4 h-4 mr-2" />
                       Manage API Keys
                     </Button>
