@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { apiKeyService } from "@/services/apiKeyService";
 import { plantService } from "@/services/plantService";
@@ -43,6 +42,7 @@ export function ApiKeyManager() {
   const [visibleKeys, setVisibleKeys] = useState<Set<string>>(new Set());
   const [testResponse, setTestResponse] = useState<any>(null);
   const [testLoading, setTestLoading] = useState(false);
+  const [credentialsSaved, setCredentialsSaved] = useState(false);
   const { toast } = useToast();
 
   const [formData, setFormData] = useState({
@@ -101,6 +101,7 @@ export function ApiKeyManager() {
     try {
       const key = await apiKeyService.create(formData);
       setNewKey(key);
+      setCredentialsSaved(false);
       toast({
         title: "Success",
         description: "API key and password created successfully. Copy them now - they won't be shown again!",
@@ -250,6 +251,7 @@ export function ApiKeyManager() {
       description: "",
       expires_at: "",
     });
+    setCredentialsSaved(false);
   };
 
   const maskApiKey = (key: string) => {
@@ -323,86 +325,142 @@ export function ApiKeyManager() {
                   Generate API Key
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-2xl">
+              <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
-                  <DialogTitle>Generate New API Key</DialogTitle>
+                  <DialogTitle className="text-xl">
+                    {newKey ? "🔐 Save Your Credentials Now!" : "Generate New API Key"}
+                  </DialogTitle>
                 </DialogHeader>
                 
                 {newKey ? (
-                  <div className="space-y-4">
-                    <Alert>
-                      <AlertTriangle className="w-4 h-4" />
-                      <AlertDescription>
-                        <strong>Critical:</strong> Copy both the API Key and Password now. For security reasons, they won't be shown again!
+                  <div className="space-y-6">
+                    <Alert variant="destructive" className="border-2">
+                      <AlertTriangle className="w-5 h-5" />
+                      <AlertDescription className="text-base">
+                        <strong className="text-lg block mb-2">⚠️ CRITICAL: Save Both Credentials Now!</strong>
+                        <p className="mb-2">For security reasons, these credentials are shown <strong>ONLY ONCE</strong>.</p>
+                        <p>After closing this dialog, the password <strong>CANNOT</strong> be retrieved. You'll need to revoke and create a new key.</p>
                       </AlertDescription>
                     </Alert>
                     
-                    <div className="space-y-4 p-4 bg-muted/50 rounded-lg">
-                      <div className="space-y-2">
-                        <Label className="flex items-center gap-2">
-                          <Key className="w-4 h-4" />
-                          API Key
-                        </Label>
+                    <div className="space-y-5 p-6 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-blue-950/20 dark:to-purple-950/20 rounded-lg border-2 border-blue-200 dark:border-blue-800">
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 bg-blue-500 rounded-lg">
+                            <Key className="w-5 h-5 text-white" />
+                          </div>
+                          <Label className="text-lg font-semibold">API Key</Label>
+                        </div>
                         <div className="flex gap-2">
                           <Input
                             value={newKey.api_key}
                             readOnly
-                            className="font-mono text-sm"
+                            className="font-mono text-base bg-white dark:bg-gray-900 border-2 h-12"
                           />
                           <Button
                             type="button"
-                            variant="outline"
-                            onClick={() => copyToClipboard(newKey.api_key, "API Key")}
+                            size="lg"
+                            className="gap-2 bg-blue-600 hover:bg-blue-700 min-w-[120px]"
+                            onClick={() => {
+                              copyToClipboard(newKey.api_key, "API Key");
+                              toast({
+                                title: "✅ API Key Copied!",
+                                description: "Don't forget to also copy the password below",
+                              });
+                            }}
                           >
-                            <Copy className="w-4 h-4" />
+                            <Copy className="w-5 h-5" />
+                            Copy Key
                           </Button>
                         </div>
                       </div>
 
-                      <div className="space-y-2">
-                        <Label className="flex items-center gap-2">
-                          <Lock className="w-4 h-4" />
-                          API Password
-                        </Label>
+                      <div className="h-px bg-gradient-to-r from-transparent via-gray-300 dark:via-gray-700 to-transparent"></div>
+
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-3">
+                          <div className="p-2 bg-purple-500 rounded-lg">
+                            <Lock className="w-5 h-5 text-white" />
+                          </div>
+                          <Label className="text-lg font-semibold">API Password</Label>
+                        </div>
                         <div className="flex gap-2">
                           <Input
                             value={newKey.plain_password}
                             readOnly
-                            className="font-mono text-sm"
+                            className="font-mono text-base bg-white dark:bg-gray-900 border-2 h-12"
                           />
                           <Button
                             type="button"
-                            variant="outline"
-                            onClick={() => copyToClipboard(newKey.plain_password, "API Password")}
+                            size="lg"
+                            className="gap-2 bg-purple-600 hover:bg-purple-700 min-w-[120px]"
+                            onClick={() => {
+                              copyToClipboard(newKey.plain_password, "API Password");
+                              toast({
+                                title: "✅ Password Copied!",
+                                description: "Make sure you've also copied the API Key above",
+                              });
+                            }}
                           >
-                            <Copy className="w-4 h-4" />
+                            <Copy className="w-5 h-5" />
+                            Copy Password
                           </Button>
                         </div>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4 pt-4 border-t">
+                    <div className="grid grid-cols-2 gap-4 p-4 bg-muted/50 rounded-lg">
                       <div>
-                        <p className="text-sm font-medium">Plant</p>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm font-medium text-muted-foreground">Plant</p>
+                        <p className="text-base font-semibold">
                           {newKey.power_plants?.name || "—"}
                         </p>
                       </div>
                       <div>
-                        <p className="text-sm font-medium">Name</p>
-                        <p className="text-sm text-muted-foreground">{newKey.key_name}</p>
+                        <p className="text-sm font-medium text-muted-foreground">Key Name</p>
+                        <p className="text-base font-semibold">{newKey.key_name}</p>
                       </div>
                       <div>
-                        <p className="text-sm font-medium">Created</p>
-                        <p className="text-sm text-muted-foreground">{formatDate(newKey.created_at)}</p>
+                        <p className="text-sm font-medium text-muted-foreground">Created</p>
+                        <p className="text-base">{formatDate(newKey.created_at)}</p>
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-muted-foreground">Status</p>
+                        <Badge variant="default" className="w-fit">
+                          <CheckCircle className="w-3 h-3 mr-1" />
+                          Active
+                        </Badge>
+                      </div>
+                    </div>
+
+                    <div className="space-y-4 p-4 bg-yellow-50 dark:bg-yellow-950/20 border-2 border-yellow-300 dark:border-yellow-700 rounded-lg">
+                      <div className="flex items-start gap-3">
+                        <input
+                          type="checkbox"
+                          id="credentials-saved"
+                          checked={credentialsSaved}
+                          onChange={(e) => setCredentialsSaved(e.target.checked)}
+                          className="mt-1 w-5 h-5 cursor-pointer"
+                        />
+                        <label htmlFor="credentials-saved" className="cursor-pointer text-base">
+                          <strong className="block mb-1">I confirm that I have securely saved both credentials</strong>
+                          <span className="text-sm text-muted-foreground">
+                            I understand that after closing this dialog, I will <strong>NOT</strong> be able to retrieve the password again.
+                          </span>
+                        </label>
                       </div>
                     </div>
 
                     <Button
-                      className="w-full"
-                      onClick={() => setIsDialogOpen(false)}
+                      className="w-full h-12 text-base font-semibold"
+                      onClick={() => {
+                        setIsDialogOpen(false);
+                        setNewKey(null);
+                        setCredentialsSaved(false);
+                      }}
+                      disabled={!credentialsSaved}
                     >
-                      Done - I've Saved Both Credentials
+                      {credentialsSaved ? "✓ Close - Credentials Saved" : "⚠️ Please Confirm Above First"}
                     </Button>
                   </div>
                 ) : (
