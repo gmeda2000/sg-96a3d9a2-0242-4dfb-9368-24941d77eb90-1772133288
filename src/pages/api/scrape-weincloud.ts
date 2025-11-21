@@ -1,4 +1,3 @@
-
 import type { NextApiRequest, NextApiResponse } from "next";
 
 type ScrapeResponse = {
@@ -13,12 +12,23 @@ export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<ScrapeResponse>
 ) {
+  // Handle CORS
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+
   if (req.method !== "GET") {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
   try {
     const targetUrl = "https://www.weincloud.net/dashboard/publish/archieasyaccess/SensoriProvincia_Losetta";
+    
+    console.log("[Scrape API] Fetching WeinCloud dashboard...");
     
     // Fetch the WeinCloud page
     const response = await fetch(targetUrl, {
@@ -30,10 +40,12 @@ export default async function handler(
     });
 
     if (!response.ok) {
+      console.error(`[Scrape API] Fetch failed: ${response.statusText}`);
       throw new Error(`Failed to fetch: ${response.statusText}`);
     }
 
     const html = await response.text();
+    console.log(`[Scrape API] Received ${html.length} characters of HTML`);
     
     // Parse the HTML to extract water flow value
     // This regex looks for patterns like "l/s" or "L/s" with a number before it
@@ -41,18 +53,21 @@ export default async function handler(
     const match = html.match(waterFlowRegex);
 
     if (!match) {
+      console.log("[Scrape API] Primary regex failed, trying alternative patterns...");
       // Try alternative patterns - look for any numeric value near "flow" or "portata"
       const altRegex = /(?:flow|portata|flusso).*?(\d+(?:\.\d+)?)/i;
       const altMatch = html.match(altRegex);
       
       if (!altMatch) {
+        console.error("[Scrape API] No water flow value found in page");
         return res.status(404).json({ 
           error: "Water flow value not found in page",
-          rawHtml: html.substring(0, 500) // Return first 500 chars for debugging
+          rawHtml: html.substring(0, 500)
         } as any);
       }
       
       const waterFlow = parseFloat(altMatch[1]);
+      console.log(`[Scrape API] Found water flow via alternative pattern: ${waterFlow} l/s`);
       return res.status(200).json({
         waterFlow,
         timestamp: new Date().toISOString(),
@@ -60,6 +75,7 @@ export default async function handler(
     }
 
     const waterFlow = parseFloat(match[1]);
+    console.log(`[Scrape API] Successfully scraped water flow: ${waterFlow} l/s`);
 
     return res.status(200).json({
       waterFlow,
@@ -67,7 +83,7 @@ export default async function handler(
     });
 
   } catch (error) {
-    console.error("Scraping error:", error);
+    console.error("[Scrape API] Error:", error);
     return res.status(500).json({
       error: error instanceof Error ? error.message : "Unknown error occurred",
     });
