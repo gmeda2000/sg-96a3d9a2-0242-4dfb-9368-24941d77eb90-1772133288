@@ -1,6 +1,8 @@
+
 import { useState, useEffect } from "react";
 import { apiKeyService } from "@/services/apiKeyService";
 import { plantService } from "@/services/plantService";
+import { userService } from "@/services/userService";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -36,6 +38,8 @@ type PowerPlant = Database["public"]["Tables"]["power_plants"]["Row"];
 export function ApiKeyManager() {
   const [keys, setKeys] = useState<any[]>([]);
   const [plants, setPlants] = useState<PowerPlant[]>([]);
+  const [userPlantIds, setUserPlantIds] = useState<string[]>([]);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [newKey, setNewKey] = useState<any | null>(null);
@@ -68,12 +72,43 @@ export function ApiKeyManager() {
   const loadData = async () => {
     try {
       setLoading(true);
-      const [keysData, plantsData] = await Promise.all([
+      
+      // Get current user profile and permissions
+      const profile = await userService.getCurrentUserProfile();
+      const isSuperAdmin = profile.role === "superadmin";
+      setIsSuperAdmin(isSuperAdmin);
+
+      // Get user's assigned plants
+      let assignedPlantIds: string[] = [];
+      if (!isSuperAdmin) {
+        const userPlants = await userService.getUserPlants(profile.id);
+        assignedPlantIds = userPlants.map(up => up.plant_id);
+        setUserPlantIds(assignedPlantIds);
+      }
+
+      // Load all data
+      const [allKeys, allPlants] = await Promise.all([
         apiKeyService.getAll(),
         plantService.getAll(),
       ]);
-      setKeys(keysData);
-      setPlants(plantsData);
+
+      // Filter data based on user permissions
+      if (isSuperAdmin) {
+        // Superadmin sees everything
+        setKeys(allKeys);
+        setPlants(allPlants);
+      } else {
+        // Regular users only see their plants' API keys
+        const filteredKeys = allKeys.filter(key => 
+          assignedPlantIds.includes(key.plant_id)
+        );
+        const filteredPlants = allPlants.filter(plant => 
+          assignedPlantIds.includes(plant.id)
+        );
+        
+        setKeys(filteredKeys);
+        setPlants(filteredPlants);
+      }
     } catch (error) {
       console.error("Error loading data:", error);
       toast({
@@ -93,6 +128,16 @@ export function ApiKeyManager() {
       toast({
         title: "Error",
         description: "Please select a plant",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // Verify user has access to this plant
+    if (!isSuperAdmin && !userPlantIds.includes(formData.plant_id)) {
+      toast({
+        title: "Error",
+        description: "You don't have permission to create API keys for this plant",
         variant: "destructive",
       });
       return;
@@ -309,7 +354,9 @@ export function ApiKeyManager() {
                 API Key Management
               </CardTitle>
               <p className="text-sm text-muted-foreground mt-1">
-                Each plant can have only one active API key. Authentication requires both Key + Password.
+                {isSuperAdmin 
+                  ? "Viewing all API keys across all plants" 
+                  : `Viewing API keys for your ${plants.length} assigned plant${plants.length !== 1 ? 's' : ''}`}
               </p>
             </div>
             <Dialog open={isDialogOpen} onOpenChange={(open) => {
@@ -320,7 +367,7 @@ export function ApiKeyManager() {
               }
             }}>
               <DialogTrigger asChild>
-                <Button className="gap-2">
+                <Button className="gap-2" disabled={plants.length === 0}>
                   <PlusCircle className="w-4 h-4" />
                   Generate API Key
                 </Button>
@@ -561,9 +608,16 @@ export function ApiKeyManager() {
           <CardContent>
             {loading ? (
               <p className="text-center py-8 text-muted-foreground">Loading API keys...</p>
+            ) : plants.length === 0 ? (
+              <Alert>
+                <AlertTriangle className="w-4 h-4" />
+                <AlertDescription>
+                  You don't have any plants assigned to your account. Please contact an administrator to get access to plants.
+                </AlertDescription>
+              </Alert>
             ) : keys.length === 0 ? (
               <p className="text-center py-8 text-muted-foreground">
-                No API keys found. Generate your first key to get started.
+                No API keys found for your plants. Generate your first key to get started.
               </p>
             ) : (
               <div className="overflow-x-auto">
