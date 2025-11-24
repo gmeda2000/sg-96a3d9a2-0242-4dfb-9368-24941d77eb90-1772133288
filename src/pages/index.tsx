@@ -23,7 +23,8 @@ export default function HomePage() {
   const loadProductionData = async () => {
     try {
       setLoading(true);
-      const total = await productionService.getTotalProduction();
+      // Use getTodayProduction() to get the sum of today's production only
+      const total = await productionService.getTodayProduction();
       setTotalProduction(total);
     } catch (error) {
       console.error("Error loading production data:", error);

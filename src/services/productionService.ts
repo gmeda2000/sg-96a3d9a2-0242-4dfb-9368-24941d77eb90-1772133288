@@ -160,6 +160,53 @@ export const productionService = {
     }
   },
 
+  async getTodayProduction() {
+    // Get today's date range (start and end of day)
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const startOfDay = today.toISOString();
+    
+    const tomorrow = new Date(today);
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const endOfDay = tomorrow.toISOString();
+
+    const isSuperAdmin = await userService.isSuperAdmin();
+
+    if (isSuperAdmin) {
+      // Get production logs for today and sum them
+      const { data, error } = await supabase
+        .from("production_logs")
+        .select("power_output_mw")
+        .gte("timestamp", startOfDay)
+        .lt("timestamp", endOfDay);
+
+      if (error) throw error;
+      
+      // Sum all power output values for today
+      const total = (data || []).reduce((sum, log) => sum + (log.power_output_mw || 0), 0);
+      return total;
+    } else {
+      const userPlants = await userService.getUserPlants();
+      const plantIds = userPlants.map(up => up.plant_id);
+
+      if (plantIds.length === 0) return 0;
+
+      // Get production logs for today for user's plants and sum them
+      const { data, error } = await supabase
+        .from("production_logs")
+        .select("power_output_mw")
+        .in("plant_id", plantIds)
+        .gte("timestamp", startOfDay)
+        .lt("timestamp", endOfDay);
+
+      if (error) throw error;
+      
+      // Sum all power output values for today
+      const total = (data || []).reduce((sum, log) => sum + (log.power_output_mw || 0), 0);
+      return total;
+    }
+  },
+
   async getProductionHistory(days = 7) {
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);
