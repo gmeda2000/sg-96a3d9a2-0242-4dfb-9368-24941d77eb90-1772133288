@@ -13,11 +13,13 @@ export const userService = {
     const { data, error } = await supabase
       .from("profiles")
       .select("*")
-      .eq("id", user.id)
-      .single();
+      .eq("id", user.id);
 
     if (error) throw error;
-    return data as Profile;
+    
+    // Handle the case where no profile exists or multiple profiles exist
+    if (!data || data.length === 0) return null;
+    return data[0] as Profile;
   },
 
   async isSuperAdmin() {
@@ -45,18 +47,20 @@ export const userService = {
       .eq("user_id", targetUserId);
 
     if (error) throw error;
-    return data;
+    return data || [];
   },
 
   async assignPlantToUser(userId: string, plantId: string) {
     const { data, error } = await supabase
       .from("user_plants")
       .insert({ user_id: userId, plant_id: plantId })
-      .select()
-      .single();
+      .select();
 
     if (error) throw error;
-    return data as UserPlant;
+    
+    // Return the first inserted row
+    if (!data || data.length === 0) throw new Error("Failed to assign plant");
+    return data[0] as UserPlant;
   },
 
   async removePlantFromUser(userId: string, plantId: string) {
@@ -77,7 +81,7 @@ export const userService = {
       .order("email", { ascending: true });
 
     if (error) throw error;
-    return data as Profile[];
+    return (data || []) as Profile[];
   },
 
   async updateUserRole(userId: string, role: "user" | "superadmin") {
@@ -85,10 +89,12 @@ export const userService = {
       .from("profiles")
       .update({ role })
       .eq("id", userId)
-      .select()
-      .single();
+      .select();
 
     if (error) throw error;
-    return data as Profile;
+    
+    // Return the first updated row
+    if (!data || data.length === 0) throw new Error("Failed to update user role");
+    return data[0] as Profile;
   },
 };
