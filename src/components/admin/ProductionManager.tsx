@@ -1,12 +1,14 @@
+
 import { useState, useEffect } from "react";
 import { plantService } from "@/services/plantService";
 import { productionService } from "@/services/productionService";
+import { userService } from "@/services/userService";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BarChart3, PlusCircle, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -24,6 +26,7 @@ export function ProductionManager() {
   const [loading, setLoading] = useState(true);
   const [scraping, setScraping] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
   const { toast } = useToast();
 
   const [formData, setFormData] = useState<Partial<ProductionLogInsert>>({
@@ -36,6 +39,7 @@ export function ProductionManager() {
   });
 
   useEffect(() => {
+    checkPermissions();
     loadPlants();
     loadRecentLogs();
   }, []);
@@ -47,6 +51,15 @@ export function ProductionManager() {
       loadRecentLogs();
     }
   }, [selectedPlant]);
+
+  const checkPermissions = async () => {
+    try {
+      const isSuper = await userService.isSuperAdmin();
+      setIsSuperAdmin(isSuper);
+    } catch (error) {
+      console.error("Error checking permissions:", error);
+    }
+  };
 
   const loadPlants = async () => {
     try {
@@ -108,33 +121,29 @@ export function ProductionManager() {
         description: "Fetching water flow data from WeinCloud dashboard",
       });
 
-      // Scrape the water flow data
       const scrapedData = await scrapingService.scrapeWaterFlow();
       
       if (!scrapedData) {
         throw new Error("No data returned from scraping");
       }
 
-      // Get the selected plant to calculate power
       const plant = plants.find(p => p.id === selectedPlant);
       if (!plant) {
         throw new Error("Selected plant not found");
       }
 
-      // Calculate estimated power from water flow (assuming 10m head height)
       const estimatedPower = scrapingService.calculatePowerFromFlow(
         scrapedData.waterFlow,
-        10, // Default head height in meters - adjust as needed
-        0.85 // Default efficiency - adjust as needed
+        10,
+        0.85
       );
 
-      // Create production log entry
       const logData: ProductionLogInsert = {
         plant_id: selectedPlant,
         power_output_mw: estimatedPower,
-        water_flow_m3s: scrapedData.waterFlow / 1000, // Convert l/s to m³/s
+        water_flow_m3s: scrapedData.waterFlow / 1000,
         timestamp: scrapedData.timestamp,
-        efficiency: 85, // Default efficiency percentage
+        efficiency: 85,
         temperature_c: null,
       };
 
@@ -145,7 +154,6 @@ export function ProductionManager() {
         description: `Water flow: ${scrapedData.waterFlow} l/s recorded successfully`,
       });
 
-      // Reload the logs
       loadPlantLogs(selectedPlant);
     } catch (error) {
       console.error("Scraping error:", error);
@@ -169,7 +177,7 @@ export function ProductionManager() {
       });
       setIsDialogOpen(false);
       resetForm();
-      if (selectedPlant) {
+      if (selectedPlant && selectedPlant !== "all") {
         loadPlantLogs(selectedPlant);
       } else {
         loadRecentLogs();
@@ -218,7 +226,7 @@ export function ProductionManager() {
               <SelectValue placeholder="All Plants" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Plants</SelectItem>
+              {isSuperAdmin && <SelectItem value="all">All Plants</SelectItem>}
               {plants.map((plant) => (
                 <SelectItem key={plant.id} value={plant.id}>
                   {plant.name}
@@ -237,103 +245,10 @@ export function ProductionManager() {
             <RefreshCw className={`w-4 h-4 ${scraping ? "animate-spin" : ""}`} />
             {scraping ? "Scraping..." : "Scrape WeinCloud"}
           </Button>
-          <Dialog open={isDialogOpen} onOpenChange={(open) => {
-            setIsDialogOpen(open);
-            if (!open) resetForm();
-          }}>
-            <DialogContent className="max-w-2xl">
-              <DialogHeader>
-                <DialogTitle>Add Production Log</DialogTitle>
-              </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="plant">Plant *</Label>
-                    <Select
-                      value={formData.plant_id}
-                      onValueChange={(value) => setFormData({ ...formData, plant_id: value })}
-                      required
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a plant" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {plants.map((plant) => (
-                          <SelectItem key={plant.id} value={plant.id}>
-                            {plant.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="timestamp">Timestamp *</Label>
-                    <Input
-                      id="timestamp"
-                      type="datetime-local"
-                      value={formData.timestamp}
-                      onChange={(e) => setFormData({ ...formData, timestamp: e.target.value })}
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="power_output">Power Output (MW) *</Label>
-                    <Input
-                      id="power_output"
-                      type="number"
-                      step="0.01"
-                      value={formData.power_output_mw}
-                      onChange={(e) => setFormData({ ...formData, power_output_mw: parseFloat(e.target.value) })}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="efficiency">Efficiency (%)</Label>
-                    <Input
-                      id="efficiency"
-                      type="number"
-                      step="0.01"
-                      value={formData.efficiency ?? ""}
-                      onChange={(e) => setFormData({ ...formData, efficiency: parseFloat(e.target.value) || null })}
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="water_flow">Water Flow (m³/s)</Label>
-                    <Input
-                      id="water_flow"
-                      type="number"
-                      step="0.01"
-                      value={formData.water_flow_m3s ?? ""}
-                      onChange={(e) => setFormData({ ...formData, water_flow_m3s: parseFloat(e.target.value) || null })}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="temperature">Temperature (°C)</Label>
-                    <Input
-                      id="temperature"
-                      type="number"
-                      step="0.1"
-                      value={formData.temperature_c ?? ""}
-                      onChange={(e) => setFormData({ ...formData, temperature_c: parseFloat(e.target.value) || null })}
-                    />
-                  </div>
-                </div>
-
-                <div className="flex justify-end gap-2 pt-4">
-                  <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
-                    Cancel
-                  </Button>
-                  <Button type="submit">Add Log</Button>
-                </div>
-              </form>
-            </DialogContent>
-          </Dialog>
+          <Button className="gap-2" onClick={() => setIsDialogOpen(true)}>
+            <PlusCircle className="w-4 h-4" />
+            Add Log
+          </Button>
         </div>
       </CardHeader>
       <CardContent>
@@ -369,6 +284,104 @@ export function ProductionManager() {
             </Table>
           </div>
         )}
+
+        <Dialog open={isDialogOpen} onOpenChange={(open) => {
+          setIsDialogOpen(open);
+          if (!open) resetForm();
+        }}>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>Add Production Log</DialogTitle>
+            </DialogHeader>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="plant">Plant *</Label>
+                  <Select
+                    value={formData.plant_id}
+                    onValueChange={(value) => setFormData({ ...formData, plant_id: value })}
+                    required
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a plant" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {plants.map((plant) => (
+                        <SelectItem key={plant.id} value={plant.id}>
+                          {plant.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="timestamp">Timestamp *</Label>
+                  <Input
+                    id="timestamp"
+                    type="datetime-local"
+                    value={formData.timestamp}
+                    onChange={(e) => setFormData({ ...formData, timestamp: e.target.value })}
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="power_output">Power Output (MW) *</Label>
+                  <Input
+                    id="power_output"
+                    type="number"
+                    step="0.01"
+                    value={formData.power_output_mw}
+                    onChange={(e) => setFormData({ ...formData, power_output_mw: parseFloat(e.target.value) })}
+                    required
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="efficiency">Efficiency (%)</Label>
+                  <Input
+                    id="efficiency"
+                    type="number"
+                    step="0.01"
+                    value={formData.efficiency ?? ""}
+                    onChange={(e) => setFormData({ ...formData, efficiency: parseFloat(e.target.value) || null })}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="water_flow">Water Flow (m³/s)</Label>
+                  <Input
+                    id="water_flow"
+                    type="number"
+                    step="0.01"
+                    value={formData.water_flow_m3s ?? ""}
+                    onChange={(e) => setFormData({ ...formData, water_flow_m3s: parseFloat(e.target.value) || null })}
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="temperature">Temperature (°C)</Label>
+                  <Input
+                    id="temperature"
+                    type="number"
+                    step="0.1"
+                    value={formData.temperature_c ?? ""}
+                    onChange={(e) => setFormData({ ...formData, temperature_c: parseFloat(e.target.value) || null })}
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-4">
+                <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button type="submit">Add Log</Button>
+              </div>
+            </form>
+          </DialogContent>
+        </Dialog>
       </CardContent>
     </Card>
   );
