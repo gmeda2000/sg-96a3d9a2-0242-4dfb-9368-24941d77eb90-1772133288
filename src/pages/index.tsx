@@ -8,9 +8,31 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { motion } from "framer-motion";
 import { LoginButton } from "@/components/LoginButton";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { productionService } from "@/services/productionService";
+import { useState, useEffect } from "react";
 
 export default function HomePage() {
   const { t } = useLanguage();
+  const [totalProduction, setTotalProduction] = useState<number>(240);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadProductionData();
+  }, []);
+
+  const loadProductionData = async () => {
+    try {
+      setLoading(true);
+      const total = await productionService.getTotalProduction();
+      setTotalProduction(total);
+    } catch (error) {
+      console.error("Error loading production data:", error);
+      // Fallback to calculated value if database fails
+      setTotalProduction(calculateTotalProduction());
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const fadeInUp = {
     initial: { opacity: 0, y: 20 },
@@ -122,10 +144,16 @@ export default function HomePage() {
                     <div className="text-center">
                       <p className="text-sm text-muted-foreground mb-2">{t("stats.production")}</p>
                       <div className="text-5xl md:text-7xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                        <StatCounter end={calculateTotalProduction()} duration={3000} decimals={3} /> GWh
+                        {loading ? (
+                          <span className="animate-pulse">---</span>
+                        ) : (
+                          <>
+                            <StatCounter end={totalProduction} duration={3000} decimals={2} /> MW
+                          </>
+                        )}
                       </div>
                       <p className="text-xs text-muted-foreground mt-4 italic">
-                        {t("hero.stats")}
+                        {loading ? t("hero.stats") : `${t("hero.stats")} - Real-time data from database`}
                       </p>
                     </div>
                     
