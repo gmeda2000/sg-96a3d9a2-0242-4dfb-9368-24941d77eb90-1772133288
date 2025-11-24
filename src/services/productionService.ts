@@ -130,29 +130,33 @@ export const productionService = {
     const isSuperAdmin = await userService.isSuperAdmin();
 
     if (isSuperAdmin) {
+      // Get ALL production logs and sum them
       const { data, error } = await supabase
         .from("production_logs")
-        .select("power_output_mw")
-        .order("timestamp", { ascending: false })
-        .limit(1);
+        .select("power_output_mw");
 
       if (error) throw error;
-      return data?.[0]?.power_output_mw || 0;
+      
+      // Sum all power output values
+      const total = (data || []).reduce((sum, log) => sum + (log.power_output_mw || 0), 0);
+      return total;
     } else {
       const userPlants = await userService.getUserPlants();
       const plantIds = userPlants.map(up => up.plant_id);
 
       if (plantIds.length === 0) return 0;
 
+      // Get ALL production logs for user's plants and sum them
       const { data, error } = await supabase
         .from("production_logs")
         .select("power_output_mw")
-        .in("plant_id", plantIds)
-        .order("timestamp", { ascending: false })
-        .limit(1);
+        .in("plant_id", plantIds);
 
       if (error) throw error;
-      return data?.[0]?.power_output_mw || 0;
+      
+      // Sum all power output values
+      const total = (data || []).reduce((sum, log) => sum + (log.power_output_mw || 0), 0);
+      return total;
     }
   },
 
