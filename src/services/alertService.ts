@@ -1,6 +1,7 @@
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { userService } from "./userService";
 
 type Alert = Database["public"]["Tables"]["alerts"]["Row"];
 type AlertInsert = Database["public"]["Tables"]["alerts"]["Insert"];
@@ -11,6 +12,8 @@ type AlertConfigurationUpdate = Database["public"]["Tables"]["alert_configuratio
 
 export const alertService = {
   async getAll(includeResolved = false) {
+    const isSuperAdmin = await userService.isSuperAdmin();
+
     let query = supabase
       .from("alerts")
       .select(`
@@ -18,12 +21,22 @@ export const alertService = {
         power_plants (
           name
         )
-      `)
-      .order("timestamp", { ascending: false });
+      `);
+
+    if (!isSuperAdmin) {
+      const userPlants = await userService.getUserPlants();
+      const plantIds = userPlants.map(up => up.plant_id);
+
+      if (plantIds.length === 0) return [];
+
+      query = query.in("plant_id", plantIds);
+    }
 
     if (!includeResolved) {
       query = query.eq("resolved", false);
     }
+
+    query = query.order("timestamp", { ascending: false });
 
     const { data, error } = await query;
     if (error) throw error;
@@ -31,6 +44,16 @@ export const alertService = {
   },
 
   async getByPlantId(plantId: string) {
+    const isSuperAdmin = await userService.isSuperAdmin();
+
+    if (!isSuperAdmin) {
+      const userPlants = await userService.getUserPlants();
+      const hasAccess = userPlants.some(up => up.plant_id === plantId);
+      if (!hasAccess) {
+        throw new Error("You don't have access to this plant");
+      }
+    }
+
     const { data, error } = await supabase
       .from("alerts")
       .select("*")
@@ -71,6 +94,11 @@ export const alertService = {
   },
 
   async delete(id: string) {
+    const isSuperAdmin = await userService.isSuperAdmin();
+    if (!isSuperAdmin) {
+      throw new Error("Only superadmins can delete alerts");
+    }
+
     const { error } = await supabase
       .from("alerts")
       .delete()
@@ -81,32 +109,77 @@ export const alertService = {
   },
 
   async getUnresolvedCount() {
-    const { count, error } = await supabase
-      .from("alerts")
-      .select("*", { count: "exact", head: true })
-      .eq("resolved", false);
+    const isSuperAdmin = await userService.isSuperAdmin();
 
-    if (error) throw error;
-    return count || 0;
+    if (isSuperAdmin) {
+      const { count, error } = await supabase
+        .from("alerts")
+        .select("*", { count: "exact", head: true })
+        .eq("resolved", false);
+
+      if (error) throw error;
+      return count || 0;
+    } else {
+      const userPlants = await userService.getUserPlants();
+      const plantIds = userPlants.map(up => up.plant_id);
+
+      if (plantIds.length === 0) return 0;
+
+      const { count, error } = await supabase
+        .from("alerts")
+        .select("*", { count: "exact", head: true })
+        .in("plant_id", plantIds)
+        .eq("resolved", false);
+
+      if (error) throw error;
+      return count || 0;
+    }
   },
 
-  // Alert Configurations
   async getConfigurations() {
-    const { data, error } = await supabase
-      .from("alert_configurations")
-      .select(`
-        *,
-        power_plants (
-          name
-        )
-      `)
-      .order("created_at", { ascending: false });
+    const isSuperAdmin = await userService.isSuperAdmin();
 
-    if (error) throw error;
-    return data as AlertConfiguration[];
+    if (isSuperAdmin) {
+      const { data, error } = await supabase
+        .from("alert_configurations")
+        .select(`
+          *,
+          power_plants (
+            name
+          )
+        `)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return data as AlertConfiguration[];
+    } else {
+      const userPlants = await userService.getUserPlants();
+      const plantIds = userPlants.map(up => up.plant_id);
+
+      if (plantIds.length === 0) return [];
+
+      const { data, error } = await supabase
+        .from("alert_configurations")
+        .select(`
+          *,
+          power_plants (
+            name
+          )
+        `)
+        .in("plant_id", plantIds)
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      return data as AlertConfiguration[];
+    }
   },
 
   async createConfiguration(config: AlertConfigurationInsert) {
+    const isSuperAdmin = await userService.isSuperAdmin();
+    if (!isSuperAdmin) {
+      throw new Error("Only superadmins can create alert configurations");
+    }
+
     const { data, error } = await supabase
       .from("alert_configurations")
       .insert(config)
@@ -118,6 +191,11 @@ export const alertService = {
   },
 
   async updateConfiguration(id: string, updates: AlertConfigurationUpdate) {
+    const isSuperAdmin = await userService.isSuperAdmin();
+    if (!isSuperAdmin) {
+      throw new Error("Only superadmins can update alert configurations");
+    }
+
     const { data, error } = await supabase
       .from("alert_configurations")
       .update(updates)
@@ -130,6 +208,11 @@ export const alertService = {
   },
 
   async deleteConfiguration(id: string) {
+    const isSuperAdmin = await userService.isSuperAdmin();
+    if (!isSuperAdmin) {
+      throw new Error("Only superadmins can delete alert configurations");
+    }
+
     const { error } = await supabase
       .from("alert_configurations")
       .delete()
