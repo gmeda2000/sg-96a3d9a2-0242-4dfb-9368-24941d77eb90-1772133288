@@ -28,9 +28,9 @@ export const productionService = {
     // Add aggregation metadata
     const enhancedData = (data || []).map(log => ({
       ...log,
-      record_count: log.record_count || 1,
-      is_aggregated: (log.record_count || 1) > 1,
-      aggregation_type: (log.record_count || 1) > 1 ? 'AVG' : 'RAW'
+      record_count: (log as any).record_count || 1,
+      is_aggregated: ((log as any).record_count || 1) > 1,
+      aggregation_type: ((log as any).record_count || 1) > 1 ? 'AVG' : 'RAW'
     }));
     
     return enhancedData;
@@ -56,9 +56,9 @@ export const productionService = {
     // Add aggregation metadata - check if records are aggregated
     const enhancedData = (data || []).map(log => ({
       ...log,
-      record_count: log.record_count || 1,
-      is_aggregated: (log.record_count || 1) > 1,
-      aggregation_type: (log.record_count || 1) > 1 ? 'AVG' : 'RAW'
+      record_count: (log as any).record_count || 1,
+      is_aggregated: ((log as any).record_count || 1) > 1,
+      aggregation_type: ((log as any).record_count || 1) > 1 ? 'AVG' : 'RAW'
     }));
     
     return enhancedData;
