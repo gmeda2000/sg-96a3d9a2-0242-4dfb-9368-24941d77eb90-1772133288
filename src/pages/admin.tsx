@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Power, AlertTriangle, BarChart, ArrowLeft, Shield, Activity, LayoutDashboard, Key } from "lucide-react";
+import { Power, AlertTriangle, BarChart, ArrowLeft, Shield, Activity, LayoutDashboard, Key, Users } from "lucide-react";
 import { StatCounter } from "@/components/StatCounter";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { PlantManager } from "@/components/admin/PlantManager";
@@ -15,9 +16,11 @@ import { ProductionManager } from "@/components/admin/ProductionManager";
 import { AlertManager } from "@/components/admin/AlertManager";
 import { ProductionChart } from "@/components/admin/ProductionChart";
 import { ApiKeyManager } from "@/components/admin/ApiKeyManager";
+import { UserManager } from "@/components/admin/UserManager";
 import { plantService } from "@/services/plantService";
 import { productionService } from "@/services/productionService";
 import { alertService } from "@/services/alertService";
+import { userService } from "@/services/userService";
 
 export default function AdminDashboard() {
   const { user, loading } = useAuth();
@@ -33,6 +36,7 @@ export default function AdminDashboard() {
     averageEfficiency: 0,
   });
   const [loadingStats, setLoadingStats] = useState(true);
+  const [isSuperAdmin, setIsSuperAdmin] = useState(false);
 
   // Get active tab from URL or default to overview
   const activeTab = (router.query.tab as string) || "overview";
@@ -50,9 +54,19 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     if (user) {
+      checkSuperAdmin();
       loadStats();
     }
   }, [user]);
+
+  const checkSuperAdmin = async () => {
+    try {
+      const isAdmin = await userService.isSuperAdmin();
+      setIsSuperAdmin(isAdmin);
+    } catch (error) {
+      console.error("Error checking admin status:", error);
+    }
+  };
 
   const loadStats = async () => {
     try {
@@ -107,7 +121,8 @@ export default function AdminDashboard() {
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <Badge variant="secondary">
+            <Badge variant={isSuperAdmin ? "default" : "secondary"} className={isSuperAdmin ? "bg-purple-600" : ""}>
+              {isSuperAdmin && <Shield className="w-3 h-3 mr-1" />}
               {user.email}
             </Badge>
             <LanguageSwitcher />
@@ -120,7 +135,7 @@ export default function AdminDashboard() {
           <div>
             <h2 className="text-3xl font-bold mb-2">{t("admin.welcomeTitle")}</h2>
             <p className="text-muted-foreground">
-              {t("admin.welcomeSubtitle")}
+              {isSuperAdmin ? "Superadmin Dashboard - Full System Access" : t("admin.welcomeSubtitle")}
             </p>
           </div>
 
@@ -183,7 +198,7 @@ export default function AdminDashboard() {
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-6">
+            <TabsList className={`grid w-full ${isSuperAdmin ? 'grid-cols-7' : 'grid-cols-6'}`}>
               <TabsTrigger value="overview" className="gap-2">
                 <LayoutDashboard className="w-4 h-4" />
                 Overview
@@ -208,6 +223,12 @@ export default function AdminDashboard() {
                 <Key className="w-4 h-4" />
                 API Keys
               </TabsTrigger>
+              {isSuperAdmin && (
+                <TabsTrigger value="users" className="gap-2">
+                  <Users className="w-4 h-4" />
+                  Users
+                </TabsTrigger>
+              )}
             </TabsList>
 
             <TabsContent value="overview" className="space-y-4 mt-6">
@@ -264,6 +285,12 @@ export default function AdminDashboard() {
                       <Key className="w-4 h-4 mr-2" />
                       Manage API Keys
                     </Button>
+                    {isSuperAdmin && (
+                      <Button variant="outline" className="w-full justify-start" onClick={() => setActiveTab("users")}>
+                        <Users className="w-4 h-4 mr-2" />
+                        Manage Users
+                      </Button>
+                    )}
                   </CardContent>
                 </Card>
               </div>
@@ -299,6 +326,12 @@ export default function AdminDashboard() {
             <TabsContent value="api" className="mt-6">
               <ApiKeyManager />
             </TabsContent>
+
+            {isSuperAdmin && (
+              <TabsContent value="users" className="mt-6">
+                <UserManager />
+              </TabsContent>
+            )}
           </Tabs>
         </div>
       </main>
