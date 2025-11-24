@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { plantService } from "@/services/plantService";
 import { productionService } from "@/services/productionService";
@@ -10,10 +9,11 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BarChart3, PlusCircle, RefreshCw } from "lucide-react";
+import { BarChart3, PlusCircle, RefreshCw, Layers } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { scrapingService } from "@/services/scrapingService";
 import type { Database } from "@/integrations/supabase/types";
+import { Badge } from "@/components/ui/badge";
 
 type PowerPlant = Database["public"]["Tables"]["power_plants"]["Row"];
 type ProductionLog = Database["public"]["Tables"]["production_logs"]["Row"];
@@ -267,19 +267,74 @@ export function ProductionManager() {
                   <TableHead>Efficiency</TableHead>
                   <TableHead>Water Flow</TableHead>
                   <TableHead>Temperature</TableHead>
+                  <TableHead>Records</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {logs.map((log) => (
-                  <TableRow key={log.id}>
-                    <TableCell>{formatDateTime(log.timestamp)}</TableCell>
-                    <TableCell>{(log as any).power_plants?.name || "—"}</TableCell>
-                    <TableCell className="font-medium">{log.power_output_mw} MW</TableCell>
-                    <TableCell>{log.efficiency ? `${log.efficiency}%` : "—"}</TableCell>
-                    <TableCell>{log.water_flow_m3s ? `${log.water_flow_m3s} m³/s` : "—"}</TableCell>
-                    <TableCell>{log.temperature_c ? `${log.temperature_c}°C` : "—"}</TableCell>
-                  </TableRow>
-                ))}
+                {logs.map((log) => {
+                  const recordCount = (log as any).record_count || 1;
+                  const isAggregated = recordCount > 1;
+                  const aggregationType = isAggregated ? 'AVG' : 'RAW';
+                  
+                  return (
+                    <TableRow key={log.id} className={isAggregated ? 'bg-blue-50/50 dark:bg-blue-950/20' : ''}>
+                      <TableCell>{formatDateTime(log.timestamp)}</TableCell>
+                      <TableCell>{(log as any).power_plants?.name || "—"}</TableCell>
+                      <TableCell className="font-medium">
+                        <div className="flex items-center gap-2">
+                          {log.power_output_mw} MW
+                          {isAggregated && (
+                            <Badge variant="outline" className="text-xs">
+                              {aggregationType}
+                            </Badge>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          {log.efficiency ? `${log.efficiency}%` : "—"}
+                          {isAggregated && log.efficiency && (
+                            <Badge variant="outline" className="text-xs">
+                              {aggregationType}
+                            </Badge>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          {log.water_flow_m3s ? `${log.water_flow_m3s} m³/s` : "—"}
+                          {isAggregated && log.water_flow_m3s && (
+                            <Badge variant="outline" className="text-xs">
+                              {aggregationType}
+                            </Badge>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-2">
+                          {log.temperature_c ? `${log.temperature_c}°C` : "—"}
+                          {isAggregated && log.temperature_c && (
+                            <Badge variant="outline" className="text-xs">
+                              {aggregationType}
+                            </Badge>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        {isAggregated ? (
+                          <Badge variant="secondary" className="gap-1">
+                            <Layers className="w-3 h-3" />
+                            {recordCount} records
+                          </Badge>
+                        ) : (
+                          <Badge variant="outline" className="text-xs">
+                            Single
+                          </Badge>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </div>

@@ -7,24 +7,16 @@ type ProductionLog = Database["public"]["Tables"]["production_logs"]["Row"];
 type ProductionLogInsert = Database["public"]["Tables"]["production_logs"]["Insert"];
 
 export const productionService = {
-  async getByPlantId(plantId: string, limit = 100) {
-    const isSuperAdmin = await userService.isSuperAdmin();
-
-    if (!isSuperAdmin) {
-      const userPlants = await userService.getUserPlants();
-      const hasAccess = userPlants.some(up => up.plant_id === plantId);
-      if (!hasAccess) {
-        throw new Error("You don't have access to this plant");
-      }
-    }
-
+  async getByPlantId(plantId: string, limit: number = 50) {
     const { data, error } = await supabase
       .from("production_logs")
       .select(`
         *,
         power_plants (
           name,
-          capacity_mw
+          location,
+          capacity_mw,
+          type
         )
       `)
       .eq("plant_id", plantId)
@@ -32,49 +24,44 @@ export const productionService = {
       .limit(limit);
 
     if (error) throw error;
-    return data as ProductionLog[];
+    
+    // Add aggregation metadata
+    const enhancedData = (data || []).map(log => ({
+      ...log,
+      record_count: log.record_count || 1,
+      is_aggregated: (log.record_count || 1) > 1,
+      aggregation_type: (log.record_count || 1) > 1 ? 'AVG' : 'RAW'
+    }));
+    
+    return enhancedData;
   },
 
-  async getRecent(limit = 50) {
-    const isSuperAdmin = await userService.isSuperAdmin();
+  async getRecent(limit: number = 50) {
+    const { data, error } = await supabase
+      .from("production_logs")
+      .select(`
+        *,
+        power_plants (
+          name,
+          location,
+          capacity_mw,
+          type
+        )
+      `)
+      .order("timestamp", { ascending: false })
+      .limit(limit);
 
-    if (isSuperAdmin) {
-      const { data, error } = await supabase
-        .from("production_logs")
-        .select(`
-          *,
-          power_plants (
-            name,
-            capacity_mw
-          )
-        `)
-        .order("timestamp", { ascending: false })
-        .limit(limit);
-
-      if (error) throw error;
-      return data as ProductionLog[];
-    } else {
-      const userPlants = await userService.getUserPlants();
-      const plantIds = userPlants.map(up => up.plant_id);
-
-      if (plantIds.length === 0) return [];
-
-      const { data, error } = await supabase
-        .from("production_logs")
-        .select(`
-          *,
-          power_plants (
-            name,
-            capacity_mw
-          )
-        `)
-        .in("plant_id", plantIds)
-        .order("timestamp", { ascending: false })
-        .limit(limit);
-
-      if (error) throw error;
-      return data as ProductionLog[];
-    }
+    if (error) throw error;
+    
+    // Add aggregation metadata - check if records are aggregated
+    const enhancedData = (data || []).map(log => ({
+      ...log,
+      record_count: log.record_count || 1,
+      is_aggregated: (log.record_count || 1) > 1,
+      aggregation_type: (log.record_count || 1) > 1 ? 'AVG' : 'RAW'
+    }));
+    
+    return enhancedData;
   },
 
   async create(log: ProductionLogInsert) {
