@@ -8,6 +8,17 @@ type ProductionLogInsert = Database["public"]["Tables"]["production_logs"]["Inse
 
 export const productionService = {
   async getByPlantId(plantId: string, limit: number = 50) {
+    // Check if user has access to this plant
+    const isSuperAdmin = await userService.isSuperAdmin();
+    
+    if (!isSuperAdmin) {
+      const userPlants = await userService.getUserPlants();
+      const hasAccess = userPlants.some(up => up.plant_id === plantId);
+      if (!hasAccess) {
+        throw new Error("You don't have access to this plant");
+      }
+    }
+
     const { data, error } = await supabase
       .from("production_logs")
       .select(`
@@ -37,7 +48,10 @@ export const productionService = {
   },
 
   async getRecent(limit: number = 50) {
-    const { data, error } = await supabase
+    // Check user permissions
+    const isSuperAdmin = await userService.isSuperAdmin();
+    
+    let query = supabase
       .from("production_logs")
       .select(`
         *,
@@ -47,7 +61,21 @@ export const productionService = {
           capacity_mw,
           type
         )
-      `)
+      `);
+
+    // Filter by user's assigned plants if not superadmin
+    if (!isSuperAdmin) {
+      const userPlants = await userService.getUserPlants();
+      const plantIds = userPlants.map(up => up.plant_id);
+      
+      if (plantIds.length === 0) {
+        return []; // User has no plants assigned
+      }
+      
+      query = query.in("plant_id", plantIds);
+    }
+
+    const { data, error } = await query
       .order("timestamp", { ascending: false })
       .limit(limit);
 

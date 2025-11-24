@@ -40,8 +40,7 @@ export function ProductionManager() {
 
   useEffect(() => {
     checkPermissions();
-    loadPlants();
-    loadRecentLogs();
+    loadData();
   }, []);
 
   useEffect(() => {
@@ -61,7 +60,48 @@ export function ProductionManager() {
     }
   };
 
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      
+      // Get current user profile
+      const profile = await userService.getCurrentUserProfile();
+      const isSuperAdmin = profile.role === "superadmin";
+      setIsSuperAdmin(isSuperAdmin);
+
+      // Load all plants
+      const allPlants = await plantService.getAll();
+
+      // Filter plants based on user permissions
+      if (isSuperAdmin) {
+        // Superadmin sees all operational plants
+        setPlants(allPlants.filter(p => p.status === "operational"));
+      } else {
+        // Regular users only see their assigned plants
+        const userPlants = await userService.getUserPlants(profile.id);
+        const userPlantIds = userPlants.map(up => up.plant_id);
+        const filteredPlants = allPlants.filter(
+          p => p.status === "operational" && userPlantIds.includes(p.id)
+        );
+        setPlants(filteredPlants);
+      }
+
+      // Load production logs (service handles filtering internally)
+      loadRecentLogs();
+    } catch (error) {
+      console.error("Error loading data:", error);
+      toast({
+        title: "Error",
+        description: "Failed to load data",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const loadPlants = async () => {
+    // This method is now replaced by loadData(), but keeping for backward compatibility
     try {
       const data = await plantService.getAll();
       setPlants(data.filter(p => p.status === "operational"));
