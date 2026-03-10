@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Power, AlertTriangle, BarChart, ArrowLeft, Shield, Activity, LayoutDashboard, Key, Users } from "lucide-react";
+import { Power, AlertTriangle, BarChart, ArrowLeft, Shield, Activity, LayoutDashboard, Key, Users, MonitorSpeaker } from "lucide-react";
 import { StatCounter } from "@/components/StatCounter";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { PlantManager } from "@/components/admin/PlantManager";
@@ -17,6 +17,7 @@ import { AlertManager } from "@/components/admin/AlertManager";
 import { ProductionChart } from "@/components/admin/ProductionChart";
 import { ApiKeyManager } from "@/components/admin/ApiKeyManager";
 import { UserManager } from "@/components/admin/UserManager";
+import { ScadaMonitor } from "@/components/admin/ScadaMonitor";
 import { plantService } from "@/services/plantService";
 import { productionService } from "@/services/productionService";
 import { alertService } from "@/services/alertService";
@@ -198,7 +199,7 @@ export default function AdminDashboard() {
           </div>
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className={`grid w-full ${isSuperAdmin ? 'grid-cols-7' : 'grid-cols-6'}`}>
+            <TabsList className={`grid w-full ${isSuperAdmin ? 'grid-cols-8' : 'grid-cols-7'}`}>
               <TabsTrigger value="overview" className="gap-2">
                 <LayoutDashboard className="w-4 h-4" />
                 Overview
@@ -222,6 +223,10 @@ export default function AdminDashboard() {
               <TabsTrigger value="api" className="gap-2">
                 <Key className="w-4 h-4" />
                 API Keys
+              </TabsTrigger>
+              <TabsTrigger value="scada" className="gap-2">
+                <MonitorSpeaker className="w-4 h-4" />
+                SCADA
               </TabsTrigger>
               {isSuperAdmin && (
                 <TabsTrigger value="users" className="gap-2">
@@ -285,6 +290,10 @@ export default function AdminDashboard() {
                       <Key className="w-4 h-4 mr-2" />
                       Manage API Keys
                     </Button>
+                    <Button variant="outline" className="w-full justify-start" onClick={() => setActiveTab("scada")}>
+                      <MonitorSpeaker className="w-4 h-4 mr-2" />
+                      SCADA Monitor
+                    </Button>
                     {isSuperAdmin && (
                       <Button variant="outline" className="w-full justify-start" onClick={() => setActiveTab("users")}>
                         <Users className="w-4 h-4 mr-2" />
@@ -325,6 +334,10 @@ export default function AdminDashboard() {
 
             <TabsContent value="api" className="mt-6">
               <ApiKeyManager />
+            </TabsContent>
+
+            <TabsContent value="scada" className="mt-6">
+              <ScadaMonitor />
             </TabsContent>
 
             {isSuperAdmin && (

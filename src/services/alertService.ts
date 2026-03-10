@@ -225,4 +225,45 @@ export const alertService = {
   async toggleConfiguration(id: string, enabled: boolean) {
     return this.updateConfiguration(id, { enabled });
   },
+
+  /**
+   * Check if a plant has sent SCADA data within the threshold.
+   * Creates a critical alert if no recent data found.
+   * Returns true if data is present, false if missing.
+   */
+  async checkNoDataAlerts(plantId: string, thresholdMinutes = 30): Promise<boolean> {
+    const cutoff = new Date(Date.now() - thresholdMinutes * 60 * 1000).toISOString();
+
+    const { data: recent, error } = await (supabase as any)
+      .from("scada_readings")
+      .select("id")
+      .eq("plant_id", plantId)
+      .gte("recorded_at", cutoff)
+      .limit(1);
+
+    if (error) throw error;
+
+    if (!recent || recent.length === 0) {
+      // Check if a duplicate unresolved "no data" alert already exists
+      const { data: existing } = await supabase
+        .from("alerts")
+        .select("id")
+        .eq("plant_id", plantId)
+        .eq("resolved", false)
+        .ilike("title", "Nessun dato SCADA%")
+        .limit(1);
+
+      if (!existing || existing.length === 0) {
+        await this.create({
+          plant_id: plantId,
+          title: "Nessun dato SCADA",
+          message: `Nessuna lettura SCADA ricevuta negli ultimi ${thresholdMinutes} minuti per questo impianto.`,
+          severity: "critical",
+        } as any);
+      }
+      return false;
+    }
+
+    return true;
+  },
 };
